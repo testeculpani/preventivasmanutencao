@@ -24,6 +24,7 @@
     h1{margin:0;font-size:20px;font-weight:900}
     .sub{font-size:12px;color:#e2e8f0}
     .status{font-size:11px;color:#e5e7eb;margin-top:4px}
+    .status small{opacity:.8}
     .card{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:0 8px 28px rgba(15,23,42,.25);padding:14px}
     .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
     input,select{
@@ -74,7 +75,10 @@
       <div>
         <h1>Preventivas — Mecânicos</h1>
         <div class="sub">Somente consulta e conclusão de tarefas · Grilazer</div>
-        <div class="status" id="syncStatus">Sincronização: conectando…</div>
+        <div class="status" id="syncStatus">
+          Sincronização: conectando…<br>
+          <small>Notificações funcionam com o painel aberto e permissão do navegador.</small>
+        </div>
       </div>
     </div>
     <div class="sub">
@@ -180,7 +184,7 @@
   const kpi30 = document.getElementById('kpi30');
   const kpiTot = document.getElementById('kpiTot');
 
-  function setSync(text){ syncStatus.textContent = "Sincronização: " + text; }
+  function setSync(text){ syncStatus.firstChild.textContent = "Sincronização: " + text; }
 
   function statusFor(nextISO){
     const t = todayISO();
@@ -207,6 +211,68 @@
         ids.add(eqp.id);
       }
     });
+  }
+
+  // 🔔 NOTIFICAÇÕES
+  function canNotify(){
+    return "Notification" in window;
+  }
+
+  function ensureNotificationPermission(){
+    if(!canNotify()) return;
+    // só pede uma vez por dispositivo
+    const asked = localStorage.getItem("prev_notif_asked");
+    if(asked === "yes") return;
+    if(Notification.permission === "default"){
+      Notification.requestPermission().then((perm)=>{
+        localStorage.setItem("prev_notif_asked", "yes");
+        if(perm === "granted"){
+          setSync("ok (notificações ativas)");
+        }else{
+          setSync("ok (sem notificações)");
+        }
+      }).catch(()=>{
+        localStorage.setItem("prev_notif_asked", "yes");
+      });
+    }else{
+      localStorage.setItem("prev_notif_asked", "yes");
+    }
+  }
+
+  function notifyIfNeeded(rows){
+    if(!canNotify()) return;
+    if(Notification.permission !== "granted") return;
+
+    const t = todayISO();
+    // Só notificar uma vez por dia por tipo
+    const last7 = localStorage.getItem("prev_notif_7d") || "";
+    const last1 = localStorage.getItem("prev_notif_1d") || "";
+
+    let criticas = 0;   // <=1 dia (hoje / amanhã / atrasadas)
+    let proximas = 0;   // até 7 dias (positivos)
+
+    rows.forEach(r=>{
+      const d = diffDays(r.proxima, t);
+      if(d <= 1) criticas++;
+      else if(d > 1 && d <= 7) proximas++;
+    });
+
+    // Notifica primeiro as críticas (1 dia / vencidas)
+    if(criticas > 0 && last1 !== t){
+      new Notification("Preventivas CRÍTICAS", {
+        body: `Você tem ${criticas} preventiva(s) para hoje, amanhã ou vencidas.`,
+        icon: "", // pode colocar um ícone depois
+        badge: ""
+      });
+      localStorage.setItem("prev_notif_1d", t);
+    }else if(proximas > 0 && last7 !== t){
+      new Notification("Preventivas próximas", {
+        body: `Você tem ${proximas} preventiva(s) para os próximos 7 dias.`,
+        icon: "",
+        badge: ""
+      });
+      localStorage.setItem("prev_notif_7d", t);
+    }
   }
 
   function render(){
@@ -272,25 +338,27 @@
       const tr = document.createElement('tr');
       tr.innerHTML = '<td colspan="7" class="muted">Nenhuma tarefa encontrada para o filtro atual.</td>';
       tbody.appendChild(tr);
-      return;
+    }else{
+      lista.forEach(r=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>
+            <b>${r.equipamento}</b>
+            <div class="tag-eqp">${r.local || ''} ${r.serie ? '• '+r.serie : ''}</div>
+          </td>
+          <td>${r.tarefa}<div class="muted">${r.obs || ''}</div></td>
+          <td>${r.periodo}d</td>
+          <td>${fmtBR(r.ultima)}</td>
+          <td>${fmtBR(r.proxima)}</td>
+          <td><span class="badge ${r.status.cls}">${r.status.label}</span></td>
+          <td><button class="ok" data-done="${r.eqpId}|${r.tkId}">Feita hoje</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
     }
 
-    lista.forEach(r=>{
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td>
-          <b>${r.equipamento}</b>
-          <div class="tag-eqp">${r.local || ''} ${r.serie ? '• '+r.serie : ''}</div>
-        </td>
-        <td>${r.tarefa}<div class="muted">${r.obs || ''}</div></td>
-        <td>${r.periodo}d</td>
-        <td>${fmtBR(r.ultima)}</td>
-        <td>${fmtBR(r.proxima)}</td>
-        <td><span class="badge ${r.status.cls}">${r.status.label}</span></td>
-        <td><button class="ok" data-done="${r.eqpId}|${r.tkId}">Feita hoje</button></td>
-      `;
-      tbody.appendChild(tr);
-    });
+    // Depois de renderizar, avaliar notificações com a lista completa de rows (não filtrada)
+    notifyIfNeeded(rows);
   }
 
   // Clique em "Feita hoje" — mecânico só consegue concluir
@@ -354,6 +422,7 @@
 
   (function init(){
     todaySpan.textContent = new Date().toLocaleDateString('pt-BR');
+    ensureNotificationPermission();
     listenFirebase();
   })();
 </script>
