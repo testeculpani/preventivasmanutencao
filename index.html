@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel de Preventivas — Mecânicos</title>
+  <style>
+    :root{
+      --bg1:#0ea5e9; --bg2:#38bdf8; --text:#0f172a; --card:#fff;
+      --muted:#64748b; --border:#e2e8f0; --ok:#16a34a; --err:#ef4444; --warn:#f59e0b;
+      --primary:#2563eb;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Arial,sans-serif;
+      color:var(--text);
+      background:linear-gradient(135deg,var(--bg1),var(--bg2));
+      min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:16px;
+    }
+    .wrap{width:100%;max-width:1200px}
+    .header{display:flex;justify-content:space-between;align-items:center;color:#fff;margin-bottom:10px}
+    .brand{display:flex;gap:10px;align-items:center}
+    .logo{width:38px;height:38px;border-radius:12px;background:#fff1;border:1px solid #fff3;display:grid;place-items:center;color:#fff;font-weight:900}
+    h1{margin:0;font-size:20px;font-weight:900}
+    .sub{font-size:12px;color:#e2e8f0}
+    .status{font-size:11px;color:#e5e7eb;margin-top:4px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:0 8px 28px rgba(15,23,42,.25);padding:14px}
+    .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+    input,select{
+      padding:8px 10px;border-radius:10px;border:1px solid var(--border);font-size:13px;outline:none;
+    }
+    .pill{display:inline-block;padding:4px 8px;border-radius:999px;background:#f1f5f9;border:1px solid var(--border);font-weight:700;font-size:11px}
+    .kpi{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-bottom:8px}
+    .kpi .mini{background:#f8fafc;border-radius:12px;border:1px solid var(--border);padding:8px;font-size:12px}
+    .kpi .label{color:var(--muted);margin-bottom:2px}
+    .kpi .value{font-size:18px;font-weight:900}
+    .table{width:100%;border-collapse:collapse;overflow:hidden;border-radius:12px;margin-top:4px}
+    .table th,.table td{border:1px solid var(--border);padding:7px;font-size:12px;text-align:left;vertical-align:top}
+    .table th{background:#f1f5f9}
+    .badge{display:inline-block;padding:3px 7px;border-radius:999px;font-weight:800;font-size:10px}
+    .b-ok{background:#dcfce7;color:#14532d;border:1px solid #86efac}
+    .b-warn{background:#fef9c3;color:#713f12;border:1px solid #fde047}
+    .b-err{background:#fee2e2;color:#7f1d1d;border:1px solid #fecaca}
+    button{
+      appearance:none;border:0;border-radius:999px;padding:6px 10px;font-weight:700;font-size:11px;cursor:pointer;
+    }
+    .ok{background:var(--ok);color:#fff}
+    .muted{color:var(--muted);font-size:11px}
+    .tag-eqp{font-size:11px;color:var(--muted);margin-top:2px}
+    @media (max-width:900px){
+      .header{flex-direction:column;align-items:flex-start;gap:4px}
+    }
+  </style>
+
+  <!-- Firebase compat -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="brand">
+      <div class="logo">GR</div>
+      <div>
+        <h1>Preventivas — Mecânicos</h1>
+        <div class="sub">Somente consulta e conclusão de tarefas · Grilazer</div>
+        <div class="status" id="syncStatus">Sincronização: conectando…</div>
+      </div>
+    </div>
+    <div class="sub">
+      Hoje: <span id="today"></span><br>
+      <span style="opacity:.8">Use o sistema de ADMIN para cadastrar máquinas e tarefas.</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="filters">
+      <input id="busca" placeholder="Buscar por equipamento ou tarefa…" style="flex:1;min-width:180px">
+      <select id="selFiltro">
+        <option value="todos">Todas</option>
+        <option value="atrasadas">Atrasadas</option>
+        <option value="sete">Próx. 7 dias</option>
+        <option value="trinta">Próx. 30 dias</option>
+      </select>
+      <select id="selEqp" style="min-width:160px">
+        <option value="todos">Todos equipamentos</option>
+      </select>
+    </div>
+
+    <div class="kpi">
+      <div class="mini">
+        <div class="label">Atrasadas</div>
+        <div class="value" id="kpiAtr">0</div>
+      </div>
+      <div class="mini">
+        <div class="label">Até 7 dias</div>
+        <div class="value" id="kpi7">0</div>
+      </div>
+      <div class="mini">
+        <div class="label">Até 30 dias</div>
+        <div class="value" id="kpi30">0</div>
+      </div>
+      <div class="mini">
+        <div class="label">Total tarefas</div>
+        <div class="value" id="kpiTot">0</div>
+      </div>
+    </div>
+
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Equipamento</th>
+          <th>Tarefa</th>
+          <th>Período</th>
+          <th>Última</th>
+          <th>Próxima</th>
+          <th>Status</th>
+          <th>Concluir</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+
+    <div class="muted" style="margin-top:6px">
+      Obs.: Para cadastrar, editar ou excluir tarefas, utilize o painel de ADMINISTRAÇÃO.
+    </div>
+  </div>
+</div>
+
+<script>
+  // MESMO CONFIG DO PROJETO preventivas-27185
+  const firebaseConfig = {
+    apiKey: "AIzaSyDNrOyDmI5NOkVuG3yh8HkDrn4dqYXOrW0",
+    authDomain: "preventivas-27185.firebaseapp.com",
+    databaseURL: "https://preventivas-27185-default-rtdb.firebaseio.com",
+    projectId: "preventivas-27185",
+    storageBucket: "preventivas-27185.firebasestorage.app",
+    messagingSenderId: "862235462324",
+    appId: "1:862235462324:web:bcf4948b6b5bb96cbee5e1",
+    measurementId: "G-8D16CFDLZV"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+  const DB_PATH = "preventivas_grilazer";
+
+  const todayISO = ()=> new Date().toISOString().slice(0,10);
+  const addDays = (iso, n)=>{
+    const d = iso? new Date(iso) : new Date();
+    d.setHours(12,0,0,0);
+    d.setDate(d.getDate()+n);
+    const o = new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+    return o;
+  };
+  const diffDays = (a,b)=> Math.floor((new Date(a)-new Date(b))/(1000*60*60*24));
+  const fmtBR = (iso)=> iso? new Date(iso+'T00:00:00').toLocaleDateString('pt-BR') : '—';
+
+  let store = { equipamentos: [] };
+
+  const syncStatus = document.getElementById('syncStatus');
+  const todaySpan = document.getElementById('today');
+  const busca = document.getElementById('busca');
+  const selFiltro = document.getElementById('selFiltro');
+  const selEqp = document.getElementById('selEqp');
+  const tbody = document.getElementById('tbody');
+  const kpiAtr = document.getElementById('kpiAtr');
+  const kpi7 = document.getElementById('kpi7');
+  const kpi30 = document.getElementById('kpi30');
+  const kpiTot = document.getElementById('kpiTot');
+
+  function setSync(text){ syncStatus.textContent = "Sincronização: " + text; }
+
+  function statusFor(nextISO){
+    const t = todayISO();
+    if(nextISO < t) return {label:'ATRASADA', cls:'b-err'};
+    const d = diffDays(nextISO, t);
+    if(d <= 7) return {label:'EM BREVE', cls:'b-warn'};
+    return {label:'OK', cls:'b-ok'};
+  }
+
+  function computeNext(ultimaISO, periodo){
+    const base = ultimaISO || todayISO();
+    return addDays(base, periodo);
+  }
+
+  function montarListaEquipamentosSelect(){
+    const ids = new Set();
+    selEqp.innerHTML = '<option value="todos">Todos equipamentos</option>';
+    (store.equipamentos || []).forEach(eqp=>{
+      if(!ids.has(eqp.id)){
+        const opt = document.createElement('option');
+        opt.value = eqp.id;
+        opt.textContent = eqp.nome;
+        selEqp.appendChild(opt);
+        ids.add(eqp.id);
+      }
+    });
+  }
+
+  function render(){
+    const rows = [];
+    (store.equipamentos || []).forEach(eqp=>{
+      (eqp.tarefas || []).forEach(tk=>{
+        const nextISO = computeNext(tk.ultimaISO, tk.periodo);
+        rows.push({
+          eqpId: eqp.id,
+          tkId: tk.id,
+          equipamento: eqp.nome,
+          tarefa: tk.titulo,
+          periodo: tk.periodo,
+          ultima: tk.ultimaISO || '',
+          proxima: nextISO,
+          status: statusFor(nextISO),
+          local: eqp.local || '',
+          serie: eqp.serie || '',
+          obs: tk.obs || ''
+        });
+      });
+    });
+
+    const t = todayISO();
+    const atr = rows.filter(r=> r.proxima < t).length;
+    const ate7 = rows.filter(r=> {
+      const d = diffDays(r.proxima, t);
+      return d>=0 && d<=7;
+    }).length;
+    const ate30 = rows.filter(r=> {
+      const d = diffDays(r.proxima, t);
+      return d>=0 && d<=30;
+    }).length;
+    kpiAtr.textContent = atr;
+    kpi7.textContent = ate7;
+    kpi30.textContent = ate30;
+    kpiTot.textContent = rows.length;
+
+    const q = (busca.value || '').trim().toLowerCase();
+    const fil = selFiltro.value;
+    const eqpFiltro = selEqp.value;
+
+    let lista = rows.filter(r=>{
+      const passBusca = !q || `${r.equipamento} ${r.tarefa} ${r.local} ${r.serie}`.toLowerCase().includes(q);
+      let passFiltro = true;
+      const d = diffDays(r.proxima, t);
+      if(fil==='atrasadas') passFiltro = r.proxima < t;
+      else if(fil==='sete') passFiltro = d>=0 && d<=7;
+      else if(fil==='trinta') passFiltro = d>=0 && d<=30;
+      const passEqp = (eqpFiltro === 'todos') || (r.eqpId === eqpFiltro);
+      return passBusca && passFiltro && passEqp;
+    });
+
+    // Ordenar: atrasadas primeiro, depois por data
+    lista.sort((a,b)=>{
+      if(a.proxima < t && b.proxima >= t) return -1;
+      if(a.proxima >= t && b.proxima < t) return 1;
+      return a.proxima.localeCompare(b.proxima);
+    });
+
+    tbody.innerHTML = '';
+    if(!lista.length){
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td colspan="7" class="muted">Nenhuma tarefa encontrada para o filtro atual.</td>';
+      tbody.appendChild(tr);
+      return;
+    }
+
+    lista.forEach(r=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>
+          <b>${r.equipamento}</b>
+          <div class="tag-eqp">${r.local || ''} ${r.serie ? '• '+r.serie : ''}</div>
+        </td>
+        <td>${r.tarefa}<div class="muted">${r.obs || ''}</div></td>
+        <td>${r.periodo}d</td>
+        <td>${fmtBR(r.ultima)}</td>
+        <td>${fmtBR(r.proxima)}</td>
+        <td><span class="badge ${r.status.cls}">${r.status.label}</span></td>
+        <td><button class="ok" data-done="${r.eqpId}|${r.tkId}">Feita hoje</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // Clique em "Feita hoje" — mecânico só consegue concluir
+  tbody.addEventListener('click', (ev)=>{
+    const t = ev.target;
+    if(!(t instanceof HTMLElement)) return;
+    if(t.hasAttribute('data-done')){
+      const [eqpId, tkId] = t.getAttribute('data-done').split('|');
+      const eqpRef = db.ref(DB_PATH + '/equipamentos');
+      setSync("atualizando tarefa…");
+      eqpRef.once("value").then(snapshot=>{
+        const arr = snapshot.val() || [];
+        const idxEqp = arr.findIndex(e=> e.id === eqpId);
+        if(idxEqp === -1){ setSync("erro ao localizar equipamento"); return; }
+        const eqp = arr[idxEqp];
+        const idxTk = (eqp.tarefas || []).findIndex(x=> x.id === tkId);
+        if(idxTk === -1){ setSync("erro ao localizar tarefa"); return; }
+        eqp.tarefas[idxTk].ultimaISO = todayISO();
+        arr[idxEqp] = eqp;
+        return db.ref(DB_PATH + '/equipamentos').set(arr);
+      }).then(()=>{
+        setSync("ok (atualizado)");
+        // Recarrega dados
+        return db.ref(DB_PATH).once("value");
+      }).then(snapshot=>{
+        const val = snapshot.val();
+        if(val && Array.isArray(val.equipamentos)){
+          store = val;
+          montarListaEquipamentosSelect();
+          render();
+        }
+      }).catch(err=>{
+        console.error(err);
+        setSync("erro ao atualizar (ver console)");
+      });
+    }
+  });
+
+  busca.addEventListener('input', render);
+  selFiltro.addEventListener('change', render);
+  selEqp.addEventListener('change', render);
+
+  // Ouvir mudanças do banco (admin alterando em outro lugar)
+  function listenFirebase(){
+    setSync("ouvindo alterações…");
+    db.ref(DB_PATH).on("value", snapshot=>{
+      const val = snapshot.val();
+      if(val && Array.isArray(val.equipamentos)){
+        store = val;
+      }else{
+        store = { equipamentos: [] };
+      }
+      montarListaEquipamentosSelect();
+      render();
+      setSync("ok (sincronizado)");
+    }, err=>{
+      console.error(err);
+      setSync("erro ao ouvir dados");
+    });
+  }
+
+  (function init(){
+    todaySpan.textContent = new Date().toLocaleDateString('pt-BR');
+    listenFirebase();
+  })();
+</script>
+</body>
+</html>
