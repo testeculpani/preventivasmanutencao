@@ -34,7 +34,17 @@
     .kpi .mini{background:#f8fafc;border-radius:12px;border:1px solid var(--border);padding:8px;font-size:12px}
     .kpi .label{color:var(--muted);margin-bottom:2px}
     .kpi .value{font-size:18px;font-weight:900}
-    .table{width:100%;border-collapse:collapse;overflow:hidden;border-radius:12px;margin-top:4px}
+    .table-wrap{
+      width:100%;
+      overflow-x:auto;
+      border-radius:12px;
+    }
+    .table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:4px;
+      min-width:700px; /* garante espaço para todas as colunas no mobile */
+    }
     .table th,.table td{border:1px solid var(--border);padding:7px;font-size:12px;text-align:left;vertical-align:top}
     .table th{background:#f1f5f9}
     .badge{display:inline-block;padding:3px 7px;border-radius:999px;font-weight:800;font-size:10px}
@@ -106,20 +116,22 @@
       </div>
     </div>
 
-    <table class="table">
-      <thead>
-        <tr>
-          <th>Equipamento</th>
-          <th>Tarefa</th>
-          <th>Período</th>
-          <th>Última</th>
-          <th>Próxima</th>
-          <th>Status</th>
-          <th>Concluir</th>
-        </tr>
-      </thead>
-      <tbody id="tbody"></tbody>
-    </table>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Equipamento</th>
+            <th>Tarefa</th>
+            <th>Período</th>
+            <th>Última</th>
+            <th>Próxima</th>
+            <th>Status</th>
+            <th>Concluir</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
 
     <div class="muted" style="margin-top:6px">
       Obs.: Para cadastrar, editar ou excluir tarefas, utilize o painel de ADMINISTRAÇÃO.
