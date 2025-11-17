@@ -44,9 +44,16 @@
       width:100%;
       border-collapse:collapse;
       margin-top:4px;
-      min-width:700px; /* garante espaço para todas as colunas no mobile */
+      /* sem min-width pra não forçar scroll exagerado */
     }
-    .table th,.table td{border:1px solid var(--border);padding:7px;font-size:12px;text-align:left;vertical-align:top}
+    .table th,.table td{
+      border:1px solid var(--border);
+      padding:7px;
+      font-size:12px;
+      text-align:left;
+      vertical-align:top;
+      background:#fff;
+    }
     .table th{background:#f1f5f9}
     .badge{display:inline-block;padding:3px 7px;border-radius:999px;font-weight:800;font-size:10px}
     .b-ok{background:#dcfce7;color:#14532d;border:1px solid #86efac}
@@ -58,8 +65,53 @@
     .ok{background:var(--ok);color:#fff}
     .muted{color:var(--muted);font-size:11px}
     .tag-eqp{font-size:11px;color:var(--muted);margin-top:2px}
+
     @media (max-width:900px){
       .header{flex-direction:column;align-items:flex-start;gap:4px}
+    }
+
+    /* 📱 Layout especial pra celular: cada linha vira um “cartão” */
+    @media (max-width:640px){
+      .table thead{
+        display:none;
+      }
+      .table,
+      .table tbody,
+      .table tr,
+      .table td{
+        display:block;
+        width:100%;
+      }
+      .table tr{
+        margin-bottom:10px;
+        border:1px solid var(--border);
+        border-radius:12px;
+        box-shadow:0 2px 10px rgba(15,23,42,.15);
+        overflow:hidden;
+      }
+      .table td{
+        border:none;
+        border-bottom:1px solid var(--border);
+        padding:6px 10px;
+      }
+      .table td:last-child{
+        border-bottom:none;
+      }
+      .table td::before{
+        content: attr(data-label);
+        display:block;
+        font-weight:700;
+        font-size:11px;
+        color:var(--muted);
+        margin-bottom:2px;
+      }
+      .table td[data-label="Concluir"]{
+        text-align:right;
+      }
+      .table td[data-label="Concluir"] button{
+        width:100%;
+        text-align:center;
+      }
     }
   </style>
 
@@ -184,7 +236,10 @@
   const kpi30 = document.getElementById('kpi30');
   const kpiTot = document.getElementById('kpiTot');
 
-  function setSync(text){ syncStatus.firstChild.textContent = "Sincronização: " + text; }
+  function setSync(text){
+    // firstChild é o texto "Sincronização: ...", preservando o <br> e o <small>
+    syncStatus.childNodes[0].textContent = "Sincronização: " + text;
+  }
 
   function statusFor(nextISO){
     const t = todayISO();
@@ -220,7 +275,6 @@
 
   function ensureNotificationPermission(){
     if(!canNotify()) return;
-    // só pede uma vez por dispositivo
     const asked = localStorage.getItem("prev_notif_asked");
     if(asked === "yes") return;
     if(Notification.permission === "default"){
@@ -244,12 +298,11 @@
     if(Notification.permission !== "granted") return;
 
     const t = todayISO();
-    // Só notificar uma vez por dia por tipo
     const last7 = localStorage.getItem("prev_notif_7d") || "";
     const last1 = localStorage.getItem("prev_notif_1d") || "";
 
-    let criticas = 0;   // <=1 dia (hoje / amanhã / atrasadas)
-    let proximas = 0;   // até 7 dias (positivos)
+    let criticas = 0;
+    let proximas = 0;
 
     rows.forEach(r=>{
       const d = diffDays(r.proxima, t);
@@ -257,11 +310,10 @@
       else if(d > 1 && d <= 7) proximas++;
     });
 
-    // Notifica primeiro as críticas (1 dia / vencidas)
     if(criticas > 0 && last1 !== t){
       new Notification("Preventivas CRÍTICAS", {
         body: `Você tem ${criticas} preventiva(s) para hoje, amanhã ou vencidas.`,
-        icon: "", // pode colocar um ícone depois
+        icon: "",
         badge: ""
       });
       localStorage.setItem("prev_notif_1d", t);
@@ -326,7 +378,6 @@
       return passBusca && passFiltro && passEqp;
     });
 
-    // Ordenar: atrasadas primeiro, depois por data
     lista.sort((a,b)=>{
       if(a.proxima < t && b.proxima >= t) return -1;
       if(a.proxima >= t && b.proxima < t) return 1;
@@ -342,26 +393,28 @@
       lista.forEach(r=>{
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td>
+          <td data-label="Equipamento">
             <b>${r.equipamento}</b>
             <div class="tag-eqp">${r.local || ''} ${r.serie ? '• '+r.serie : ''}</div>
           </td>
-          <td>${r.tarefa}<div class="muted">${r.obs || ''}</div></td>
-          <td>${r.periodo}d</td>
-          <td>${fmtBR(r.ultima)}</td>
-          <td>${fmtBR(r.proxima)}</td>
-          <td><span class="badge ${r.status.cls}">${r.status.label}</span></td>
-          <td><button class="ok" data-done="${r.eqpId}|${r.tkId}">Feita hoje</button></td>
+          <td data-label="Tarefa">
+            ${r.tarefa}
+            <div class="muted">${r.obs || ''}</div>
+          </td>
+          <td data-label="Período">${r.periodo}d</td>
+          <td data-label="Última">${fmtBR(r.ultima)}</td>
+          <td data-label="Próxima">${fmtBR(r.proxima)}</td>
+          <td data-label="Status"><span class="badge ${r.status.cls}">${r.status.label}</span></td>
+          <td data-label="Concluir"><button class="ok" data-done="${r.eqpId}|${r.tkId}">Feita hoje</button></td>
         `;
         tbody.appendChild(tr);
       });
     }
 
-    // Depois de renderizar, avaliar notificações com a lista completa de rows (não filtrada)
     notifyIfNeeded(rows);
   }
 
-  // Clique em "Feita hoje" — mecânico só consegue concluir
+  // Clique em "Feita hoje"
   tbody.addEventListener('click', (ev)=>{
     const t = ev.target;
     if(!(t instanceof HTMLElement)) return;
@@ -381,7 +434,6 @@
         return db.ref(DB_PATH + '/equipamentos').set(arr);
       }).then(()=>{
         setSync("ok (atualizado)");
-        // Recarrega dados
         return db.ref(DB_PATH).once("value");
       }).then(snapshot=>{
         const val = snapshot.val();
@@ -401,7 +453,6 @@
   selFiltro.addEventListener('change', render);
   selEqp.addEventListener('change', render);
 
-  // Ouvir mudanças do banco (admin alterando em outro lugar)
   function listenFirebase(){
     setSync("ouvindo alterações…");
     db.ref(DB_PATH).on("value", snapshot=>{
