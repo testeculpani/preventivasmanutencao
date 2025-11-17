@@ -15,26 +15,26 @@
       margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Arial,sans-serif;
       color:var(--text);
       background:linear-gradient(135deg,var(--bg1),var(--bg2));
-      min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:16px;
+      min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:12px;
     }
     .wrap{width:100%;max-width:1200px}
     .header{display:flex;justify-content:space-between;align-items:center;color:#fff;margin-bottom:10px}
     .brand{display:flex;gap:10px;align-items:center}
     .logo{width:38px;height:38px;border-radius:12px;background:#fff1;border:1px solid #fff3;display:grid;place-items:center;color:#fff;font-weight:900}
-    h1{margin:0;font-size:20px;font-weight:900}
+    h1{margin:0;font-size:19px;font-weight:900}
     .sub{font-size:12px;color:#e2e8f0}
     .status{font-size:11px;color:#e5e7eb;margin-top:4px}
     .status small{opacity:.8}
-    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:0 8px 28px rgba(15,23,42,.25);padding:14px}
-    .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:0 8px 28px rgba(15,23,42,.25);padding:12px}
+    .filters{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
     input,select{
-      padding:8px 10px;border-radius:10px;border:1px solid var(--border);font-size:13px;outline:none;
+      padding:7px 9px;border-radius:9px;border:1px solid var(--border);font-size:12px;outline:none;
     }
     .pill{display:inline-block;padding:4px 8px;border-radius:999px;background:#f1f5f9;border:1px solid var(--border);font-weight:700;font-size:11px}
-    .kpi{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-bottom:8px}
-    .kpi .mini{background:#f8fafc;border-radius:12px;border:1px solid var(--border);padding:8px;font-size:12px}
+    .kpi{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));margin-bottom:6px}
+    .kpi .mini{background:#f8fafc;border-radius:12px;border:1px solid var(--border);padding:7px;font-size:11px}
     .kpi .label{color:var(--muted);margin-bottom:2px}
-    .kpi .value{font-size:18px;font-weight:900}
+    .kpi .value{font-size:17px;font-weight:900}
     .table-wrap{
       width:100%;
       overflow-x:auto;
@@ -44,15 +44,14 @@
       width:100%;
       border-collapse:collapse;
       margin-top:4px;
-      /* sem min-width pra não forçar scroll exagerado */
+      /* removido min-width pra caber melhor no celular */
     }
     .table th,.table td{
       border:1px solid var(--border);
-      padding:7px;
-      font-size:12px;
+      padding:5px 6px;
+      font-size:11px;
       text-align:left;
       vertical-align:top;
-      background:#fff;
     }
     .table th{background:#f1f5f9}
     .badge{display:inline-block;padding:3px 7px;border-radius:999px;font-weight:800;font-size:10px}
@@ -60,58 +59,14 @@
     .b-warn{background:#fef9c3;color:#713f12;border:1px solid #fde047}
     .b-err{background:#fee2e2;color:#7f1d1d;border:1px solid #fecaca}
     button{
-      appearance:none;border:0;border-radius:999px;padding:6px 10px;font-weight:700;font-size:11px;cursor:pointer;
+      appearance:none;border:0;border-radius:999px;padding:5px 8px;font-weight:700;font-size:10px;cursor:pointer;
     }
     .ok{background:var(--ok);color:#fff}
     .muted{color:var(--muted);font-size:11px}
-    .tag-eqp{font-size:11px;color:var(--muted);margin-top:2px}
+    .tag-eqp{font-size:10px;color:var(--muted);margin-top:2px}
 
     @media (max-width:900px){
       .header{flex-direction:column;align-items:flex-start;gap:4px}
-    }
-
-    /* 📱 Layout especial pra celular: cada linha vira um “cartão” */
-    @media (max-width:640px){
-      .table thead{
-        display:none;
-      }
-      .table,
-      .table tbody,
-      .table tr,
-      .table td{
-        display:block;
-        width:100%;
-      }
-      .table tr{
-        margin-bottom:10px;
-        border:1px solid var(--border);
-        border-radius:12px;
-        box-shadow:0 2px 10px rgba(15,23,42,.15);
-        overflow:hidden;
-      }
-      .table td{
-        border:none;
-        border-bottom:1px solid var(--border);
-        padding:6px 10px;
-      }
-      .table td:last-child{
-        border-bottom:none;
-      }
-      .table td::before{
-        content: attr(data-label);
-        display:block;
-        font-weight:700;
-        font-size:11px;
-        color:var(--muted);
-        margin-bottom:2px;
-      }
-      .table td[data-label="Concluir"]{
-        text-align:right;
-      }
-      .table td[data-label="Concluir"] button{
-        width:100%;
-        text-align:center;
-      }
     }
   </style>
 
@@ -141,14 +96,14 @@
 
   <div class="card">
     <div class="filters">
-      <input id="busca" placeholder="Buscar por equipamento ou tarefa…" style="flex:1;min-width:180px">
+      <input id="busca" placeholder="Buscar por equipamento ou tarefa…" style="flex:1;min-width:160px">
       <select id="selFiltro">
         <option value="todos">Todas</option>
         <option value="atrasadas">Atrasadas</option>
         <option value="sete">Próx. 7 dias</option>
         <option value="trinta">Próx. 30 dias</option>
       </select>
-      <select id="selEqp" style="min-width:160px">
+      <select id="selEqp" style="min-width:140px">
         <option value="todos">Todos equipamentos</option>
       </select>
     </div>
@@ -237,7 +192,6 @@
   const kpiTot = document.getElementById('kpiTot');
 
   function setSync(text){
-    // firstChild é o texto "Sincronização: ...", preservando o <br> e o <small>
     syncStatus.childNodes[0].textContent = "Sincronização: " + text;
   }
 
@@ -393,19 +347,19 @@
       lista.forEach(r=>{
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td data-label="Equipamento">
+          <td>
             <b>${r.equipamento}</b>
             <div class="tag-eqp">${r.local || ''} ${r.serie ? '• '+r.serie : ''}</div>
           </td>
-          <td data-label="Tarefa">
+          <td>
             ${r.tarefa}
             <div class="muted">${r.obs || ''}</div>
           </td>
-          <td data-label="Período">${r.periodo}d</td>
-          <td data-label="Última">${fmtBR(r.ultima)}</td>
-          <td data-label="Próxima">${fmtBR(r.proxima)}</td>
-          <td data-label="Status"><span class="badge ${r.status.cls}">${r.status.label}</span></td>
-          <td data-label="Concluir"><button class="ok" data-done="${r.eqpId}|${r.tkId}">Feita hoje</button></td>
+          <td>${r.periodo}d</td>
+          <td>${fmtBR(r.ultima)}</td>
+          <td>${fmtBR(r.proxima)}</td>
+          <td><span class="badge ${r.status.cls}">${r.status.label}</span></td>
+          <td><button class="ok" data-done="${r.eqpId}|${r.tkId}">Feita hoje</button></td>
         `;
         tbody.appendChild(tr);
       });
@@ -414,7 +368,6 @@
     notifyIfNeeded(rows);
   }
 
-  // Clique em "Feita hoje"
   tbody.addEventListener('click', (ev)=>{
     const t = ev.target;
     if(!(t instanceof HTMLElement)) return;
