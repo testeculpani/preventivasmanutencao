@@ -3,23 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ferramenta de Venda - Segunda Linha</title>
+  <title>Cadastro Rápido - Segunda Linha</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --bg-soft: #111827;
-      --card: rgba(255,255,255,0.08);
-      --card-strong: rgba(255,255,255,0.12);
-      --stroke: rgba(255,255,255,0.12);
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --line: #e5e7eb;
       --accent: #f59e0b;
       --accent-2: #fbbf24;
-      --danger: #ef4444;
-      --ok: #22c55e;
-      --warn: #f97316;
-      --shadow: 0 10px 30px rgba(0,0,0,0.25);
-      --radius: 20px;
+      --ok: #16a34a;
+      --warn: #ea580c;
+      --off: #dc2626;
+      --soft: #f9fafb;
+      --radius: 18px;
+      --shadow: 0 8px 24px rgba(0,0,0,0.08);
     }
 
     * { box-sizing: border-box; }
@@ -27,100 +26,48 @@
     body {
       margin: 0;
       font-family: Arial, Helvetica, sans-serif;
-      background:
-        radial-gradient(circle at top right, rgba(245,158,11,0.18), transparent 30%),
-        linear-gradient(160deg, #0b1120, #111827 45%, #0f172a);
+      background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
     }
 
     .container {
-      width: min(1200px, calc(100% - 24px));
-      margin: 18px auto 40px;
+      width: min(1100px, calc(100% - 20px));
+      margin: 16px auto 30px;
     }
 
-    .hero {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      padding: 22px;
-      border: 1px solid var(--stroke);
-      background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.04));
-      border-radius: 24px;
-      box-shadow: var(--shadow);
-      backdrop-filter: blur(12px);
-      margin-bottom: 18px;
-    }
-
-    .hero h1 {
-      margin: 0 0 8px;
-      font-size: clamp(24px, 4vw, 34px);
-    }
-
-    .hero p {
-      margin: 0;
-      color: var(--muted);
-      max-width: 720px;
-      line-height: 1.5;
-    }
-
-    .tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 14px;
-      border-radius: 999px;
-      background: rgba(245,158,11,0.15);
-      border: 1px solid rgba(245,158,11,0.35);
-      color: #fde68a;
-      font-weight: 700;
-      font-size: 13px;
-    }
-
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
-      margin-bottom: 18px;
-    }
-
-    .stat {
-      background: var(--card);
-      border: 1px solid var(--stroke);
-      border-radius: var(--radius);
+    .header {
+      background: linear-gradient(135deg, #fff7ed, #ffffff);
+      border: 1px solid var(--line);
+      border-radius: 22px;
       padding: 18px;
       box-shadow: var(--shadow);
-      backdrop-filter: blur(10px);
+      margin-bottom: 16px;
     }
 
-    .stat small {
-      display: block;
+    .header h1 {
+      margin: 0 0 6px;
+      font-size: clamp(24px, 4vw, 32px);
+    }
+
+    .header p {
+      margin: 0;
       color: var(--muted);
-      margin-bottom: 8px;
-      font-size: 13px;
-    }
-
-    .stat strong {
-      font-size: 28px;
-      display: block;
+      font-size: 15px;
     }
 
     .layout {
       display: grid;
-      grid-template-columns: 360px 1fr;
-      gap: 18px;
+      grid-template-columns: 320px 1fr;
+      gap: 16px;
       align-items: start;
     }
 
     .panel {
       background: var(--card);
-      border: 1px solid var(--stroke);
+      border: 1px solid var(--line);
       border-radius: var(--radius);
-      padding: 18px;
+      padding: 16px;
       box-shadow: var(--shadow);
-      backdrop-filter: blur(10px);
     }
 
     .panel h2 {
@@ -135,84 +82,97 @@
 
     label {
       display: grid;
-      gap: 7px;
+      gap: 6px;
       font-size: 14px;
-      color: #e5e7eb;
+      font-weight: 700;
     }
 
     input, textarea, select {
       width: 100%;
       padding: 12px 14px;
       border-radius: 14px;
-      border: 1px solid rgba(255,255,255,0.12);
-      background: rgba(15,23,42,0.85);
-      color: white;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      font-size: 15px;
       outline: none;
-      font-size: 14px;
     }
 
     input:focus, textarea:focus, select:focus {
-      border-color: rgba(245,158,11,0.65);
+      border-color: #f59e0b;
       box-shadow: 0 0 0 3px rgba(245,158,11,0.15);
     }
 
-    textarea { min-height: 88px; resize: vertical; }
+    textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    .preview {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      display: none;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--soft);
+    }
 
     .actions {
-      display: flex;
+      display: grid;
       gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 6px;
     }
 
     button {
       border: none;
       border-radius: 14px;
-      padding: 12px 16px;
+      padding: 13px 14px;
       font-weight: 700;
+      font-size: 15px;
       cursor: pointer;
-      transition: .2s ease;
     }
-
-    button:hover { transform: translateY(-1px); }
 
     .btn-primary {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #1f2937;
+      color: #111827;
     }
 
     .btn-soft {
-      background: rgba(255,255,255,0.08);
-      color: white;
-      border: 1px solid rgba(255,255,255,0.12);
+      background: #f3f4f6;
+      color: #111827;
+      border: 1px solid var(--line);
+    }
+
+    .helper {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
     }
 
     .toolbar {
       display: grid;
-      grid-template-columns: 1.2fr .8fr;
-      gap: 12px;
+      grid-template-columns: 1fr 200px;
+      gap: 10px;
       margin-bottom: 14px;
     }
 
     .cards {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 14px;
     }
 
     .card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 18px;
       overflow: hidden;
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 20px;
-      box-shadow: var(--shadow);
     }
 
     .card-image {
-      height: 180px;
-      background: #0b1220;
+      height: 170px;
+      background: var(--soft);
       position: relative;
-      overflow: hidden;
     }
 
     .card-image img {
@@ -224,20 +184,23 @@
 
     .badge {
       position: absolute;
-      top: 12px;
-      left: 12px;
-      padding: 7px 11px;
+      top: 10px;
+      left: 10px;
+      padding: 6px 10px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
-      backdrop-filter: blur(6px);
+      background: #fff;
+      border: 1px solid var(--line);
     }
 
-    .status-ok { background: rgba(34,197,94,0.15); color: #86efac; border: 1px solid rgba(34,197,94,0.4); }
-    .status-warn { background: rgba(249,115,22,0.18); color: #fdba74; border: 1px solid rgba(249,115,22,0.35); }
-    .status-off { background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
+    .status-ok { color: var(--ok); }
+    .status-warn { color: var(--warn); }
+    .status-off { color: var(--off); }
 
-    .card-body { padding: 16px; }
+    .card-body {
+      padding: 14px;
+    }
 
     .card h3 {
       margin: 0 0 8px;
@@ -246,30 +209,28 @@
     }
 
     .price {
-      font-size: 24px;
+      font-size: 25px;
       font-weight: 800;
-      color: #fde68a;
       margin-bottom: 8px;
     }
 
     .meta {
       color: var(--muted);
       font-size: 14px;
-      line-height: 1.5;
-      min-height: 42px;
+      line-height: 1.45;
+      min-height: 40px;
     }
 
     .stock {
       margin-top: 12px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 14px;
-      background: rgba(15,23,42,0.7);
-      border: 1px solid rgba(255,255,255,0.08);
       font-size: 14px;
+      font-weight: 700;
     }
 
     .card-actions {
@@ -280,153 +241,90 @@
     }
 
     .mini {
-      padding: 11px 12px;
+      padding: 11px 10px;
       font-size: 13px;
-    }
-
-    .history {
-      margin-top: 16px;
-      display: grid;
-      gap: 10px;
-    }
-
-    .history-item {
-      padding: 12px 14px;
-      border-radius: 14px;
-      background: rgba(15,23,42,0.7);
-      border: 1px solid rgba(255,255,255,0.08);
-      font-size: 14px;
-      color: #e5e7eb;
     }
 
     .empty {
       text-align: center;
+      padding: 26px 16px;
       color: var(--muted);
-      padding: 30px 20px;
-      border: 1px dashed rgba(255,255,255,0.18);
-      border-radius: 18px;
-    }
-
-    .preview {
-      width: 100%;
-      aspect-ratio: 16/10;
+      border: 1px dashed var(--line);
       border-radius: 16px;
-      object-fit: cover;
-      border: 1px solid rgba(255,255,255,0.1);
-      background: rgba(15,23,42,0.7);
-      display: none;
-      margin-top: 6px;
+      background: #fff;
     }
 
-    .helper {
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.45;
-    }
-
-    @media (max-width: 980px) {
-      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (max-width: 900px) {
       .layout { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 640px) {
-      .container { width: min(100% - 14px, 1200px); }
-      .hero, .panel, .stat { padding: 16px; }
-      .toolbar { grid-template-columns: 1fr; }
-      .stats { grid-template-columns: 1fr; }
-      .card-actions { grid-template-columns: 1fr; }
-      button { width: 100%; }
-      .actions { display: grid; }
+      .container { width: min(100% - 12px, 1100px); }
+      .panel, .header { padding: 14px; }
+      .toolbar, .card-actions { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <section class="hero">
-      <div>
-        <div class="tag">Ferramenta de Venda • Segunda Linha</div>
-        <h1>Protótipo de controle para fotos, preços e estoque</h1>
-        <p>Modelo visual para vocês testarem como ficaria o cadastro dos produtos de segunda linha, controle de saídas e geração rápida de anúncio para WhatsApp.</p>
-      </div>
-    </section>
-
-    <section class="stats">
-      <div class="stat">
-        <small>Itens cadastrados</small>
-        <strong id="statTotal">0</strong>
-      </div>
-      <div class="stat">
-        <small>Itens disponíveis</small>
-        <strong id="statAvailable">0</strong>
-      </div>
-      <div class="stat">
-        <small>Itens esgotados</small>
-        <strong id="statSoldOut">0</strong>
-      </div>
-      <div class="stat">
-        <small>Valor em estoque</small>
-        <strong id="statValue">R$ 0,00</strong>
-      </div>
+    <section class="header">
+      <h1>Cadastro rápido de produtos</h1>
+      <p>Modelo simples para cadastrar foto, valor e quantidade, e depois baixar o estoque.</p>
     </section>
 
     <section class="layout">
       <div class="panel">
-        <h2>Cadastrar produto</h2>
+        <h2>Novo produto</h2>
         <div class="form-grid">
           <label>
-            Foto do produto
+            Foto
             <input type="file" id="photoInput" accept="image/*" />
             <img id="preview" class="preview" alt="Prévia da imagem" />
           </label>
 
           <label>
-            Nome do produto
-            <input type="text" id="nameInput" placeholder="Ex.: Grelha Inox 40cm - Segunda Linha" />
+            Produto
+            <input type="text" id="nameInput" placeholder="Nome do produto" />
           </label>
 
           <label>
-            Valor (R$)
+            Valor
             <input type="number" id="priceInput" placeholder="0,00" step="0.01" min="0" />
           </label>
 
           <label>
-            Quantidade em estoque
+            Quantidade
             <input type="number" id="stockInput" placeholder="0" min="0" step="1" />
           </label>
 
           <label>
             Observação
-            <textarea id="noteInput" placeholder="Ex.: pequeno risco lateral, peça de segunda linha, sem avaria estrutural."></textarea>
+            <textarea id="noteInput" placeholder="Detalhe rápido do produto"></textarea>
           </label>
 
           <div class="actions">
             <button class="btn-primary" id="saveBtn">Salvar produto</button>
-            <button class="btn-soft" id="fillDemoBtn" type="button">Carregar exemplo</button>
+            <button class="btn-soft" id="fillDemoBtn" type="button">Preencher exemplo</button>
             <button class="btn-soft" id="clearBtn" type="button">Limpar</button>
           </div>
-          <div class="helper">Neste protótipo os dados ficam salvos só no navegador. Depois eu posso transformar isso em sistema online com Firebase.</div>
+
+          <div class="helper">Pensado para o operador usar sem tela poluída.</div>
         </div>
       </div>
 
       <div class="panel">
-        <h2>Produtos cadastrados</h2>
+        <h2>Produtos</h2>
 
         <div class="toolbar">
-          <input type="text" id="searchInput" placeholder="Buscar por nome do produto..." />
+          <input type="text" id="searchInput" placeholder="Buscar produto" />
           <select id="filterSelect">
             <option value="all">Todos</option>
             <option value="available">Disponíveis</option>
-            <option value="low">Pouco estoque</option>
             <option value="soldout">Esgotados</option>
           </select>
         </div>
 
         <div id="cards" class="cards"></div>
-
-        <div style="margin-top:20px;">
-          <h2 style="margin-bottom:10px;">Histórico rápido</h2>
-          <div id="history" class="history"></div>
-        </div>
       </div>
     </section>
   </div>
@@ -442,31 +340,23 @@
     const fillDemoBtn = document.getElementById('fillDemoBtn');
     const clearBtn = document.getElementById('clearBtn');
     const cards = document.getElementById('cards');
-    const historyEl = document.getElementById('history');
     const searchInput = document.getElementById('searchInput');
     const filterSelect = document.getElementById('filterSelect');
 
-    const statTotal = document.getElementById('statTotal');
-    const statAvailable = document.getElementById('statAvailable');
-    const statSoldOut = document.getElementById('statSoldOut');
-    const statValue = document.getElementById('statValue');
-
     let currentImage = '';
-    let products = JSON.parse(localStorage.getItem('segundaLinhaProducts') || '[]');
-    let history = JSON.parse(localStorage.getItem('segundaLinhaHistory') || '[]');
+    let products = JSON.parse(localStorage.getItem('segundaLinhaProductsSimple') || '[]');
 
     function money(v) {
       return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     }
 
     function saveData() {
-      localStorage.setItem('segundaLinhaProducts', JSON.stringify(products));
-      localStorage.setItem('segundaLinhaHistory', JSON.stringify(history.slice(0, 20)));
+      localStorage.setItem('segundaLinhaProductsSimple', JSON.stringify(products));
     }
 
     function getStatus(stock) {
       if (stock <= 0) return { label: 'Esgotado', className: 'status-off' };
-      if (stock <= 2) return { label: 'Últimas unidades', className: 'status-warn' };
+      if (stock <= 2) return { label: 'Poucas unid.', className: 'status-warn' };
       return { label: 'Disponível', className: 'status-ok' };
     }
 
@@ -476,8 +366,8 @@
       stockInput.value = '';
       noteInput.value = '';
       photoInput.value = '';
-      preview.style.display = 'none';
       preview.src = '';
+      preview.style.display = 'none';
       currentImage = '';
     }
 
@@ -494,10 +384,10 @@
     });
 
     fillDemoBtn.addEventListener('click', () => {
-      nameInput.value = 'Grelha Inox 40cm - Segunda Linha';
+      nameInput.value = 'Grelha Inox 40cm';
       priceInput.value = '79.90';
       stockInput.value = '5';
-      noteInput.value = 'Pequeno detalhe estético na lateral. Produto funcional.';
+      noteInput.value = 'Pequeno detalhe estético';
     });
 
     clearBtn.addEventListener('click', clearForm);
@@ -508,22 +398,19 @@
       const stock = parseInt(stockInput.value, 10);
       const note = noteInput.value.trim();
 
-      if (!name) return alert('Informe o nome do produto.');
-      if (Number.isNaN(price) || price < 0) return alert('Informe um valor válido.');
-      if (Number.isNaN(stock) || stock < 0) return alert('Informe uma quantidade válida.');
+      if (!name) return alert('Digite o nome do produto.');
+      if (Number.isNaN(price) || price < 0) return alert('Digite um valor válido.');
+      if (Number.isNaN(stock) || stock < 0) return alert('Digite uma quantidade válida.');
 
-      const product = {
+      products.unshift({
         id: Date.now(),
         name,
         price,
         stock,
         note,
-        image: currentImage || 'https://images.unsplash.com/photo-1519710164239-da123dc03ef4?auto=format&fit=crop&w=900&q=80',
-        createdAt: new Date().toLocaleString('pt-BR')
-      };
+        image: currentImage || 'https://images.unsplash.com/photo-1519710164239-da123dc03ef4?auto=format&fit=crop&w=900&q=80'
+      });
 
-      products.unshift(product);
-      history.unshift(`Produto cadastrado: ${name} • ${money(price)} • estoque ${stock}`);
       saveData();
       render();
       clearForm();
@@ -533,15 +420,20 @@
       const item = products.find(p => p.id === id);
       if (!item || item.stock <= 0) return;
       item.stock -= 1;
-      history.unshift(`Saiu 1 unidade de ${item.name}. Estoque atual: ${item.stock}`);
+      saveData();
+      render();
+    }
+
+    function markSoldOut(id) {
+      const item = products.find(p => p.id === id);
+      if (!item) return;
+      item.stock = 0;
       saveData();
       render();
     }
 
     function removeProduct(id) {
-      const item = products.find(p => p.id === id);
       products = products.filter(p => p.id !== id);
-      if (item) history.unshift(`Produto removido: ${item.name}`);
       saveData();
       render();
     }
@@ -549,33 +441,13 @@
     function copyWhatsAppText(id) {
       const item = products.find(p => p.id === id);
       if (!item) return;
-      const text = `${item.name}\nValor: ${money(item.price)}\nEstoque: ${item.stock} unidade(s)\nObservação: ${item.note || 'Sem observações.'}`;
+      const text = `${item.name}
+Valor: ${money(item.price)}
+Quantidade: ${item.stock}
+Observação: ${item.note || 'Sem observação'}`;
       navigator.clipboard.writeText(text).then(() => {
-        history.unshift(`Anúncio copiado para WhatsApp: ${item.name}`);
-        saveData();
-        renderHistory();
-        alert('Texto do anúncio copiado!');
+        alert('Texto copiado.');
       });
-    }
-
-    function renderStats() {
-      const total = products.length;
-      const available = products.filter(p => p.stock > 0).length;
-      const soldOut = products.filter(p => p.stock <= 0).length;
-      const totalValue = products.reduce((sum, p) => sum + (p.price * p.stock), 0);
-
-      statTotal.textContent = total;
-      statAvailable.textContent = available;
-      statSoldOut.textContent = soldOut;
-      statValue.textContent = money(totalValue);
-    }
-
-    function renderHistory() {
-      if (!history.length) {
-        historyEl.innerHTML = '<div class="empty">Nenhuma movimentação ainda.</div>';
-        return;
-      }
-      historyEl.innerHTML = history.slice(0, 8).map(item => `<div class="history-item">${item}</div>`).join('');
     }
 
     function renderCards() {
@@ -585,11 +457,10 @@
       let filtered = products.filter(p => p.name.toLowerCase().includes(term));
 
       if (filter === 'available') filtered = filtered.filter(p => p.stock > 0);
-      if (filter === 'low') filtered = filtered.filter(p => p.stock > 0 && p.stock <= 2);
       if (filter === 'soldout') filtered = filtered.filter(p => p.stock <= 0);
 
       if (!filtered.length) {
-        cards.innerHTML = '<div class="empty">Nenhum produto encontrado nesse filtro.</div>';
+        cards.innerHTML = '<div class="empty">Nenhum produto cadastrado.</div>';
         return;
       }
 
@@ -604,15 +475,15 @@
             <div class="card-body">
               <h3>${item.name}</h3>
               <div class="price">${money(item.price)}</div>
-              <div class="meta">${item.note || 'Sem observações cadastradas.'}</div>
+              <div class="meta">${item.note || 'Sem observação.'}</div>
               <div class="stock">
-                <span>Estoque atual</span>
+                <span>Quantidade</span>
                 <strong>${item.stock}</strong>
               </div>
               <div class="card-actions">
-                <button class="btn-primary mini" onclick="decreaseStock(${item.id})">Saiu 1 unidade</button>
-                <button class="btn-soft mini" onclick="copyWhatsAppText(${item.id})">Copiar anúncio</button>
-                <button class="btn-soft mini" onclick="markSoldOut(${item.id})">Marcar esgotado</button>
+                <button class="btn-primary mini" onclick="decreaseStock(${item.id})">Baixar 1</button>
+                <button class="btn-soft mini" onclick="copyWhatsAppText(${item.id})">Copiar</button>
+                <button class="btn-soft mini" onclick="markSoldOut(${item.id})">Esgotado</button>
                 <button class="btn-soft mini" onclick="removeProduct(${item.id})">Excluir</button>
               </div>
             </div>
@@ -622,27 +493,16 @@
     }
 
     function render() {
-      renderStats();
       renderCards();
-      renderHistory();
-    }
-
-    function markSoldOut(id) {
-      const item = products.find(p => p.id === id);
-      if (!item) return;
-      item.stock = 0;
-      history.unshift(`Produto marcado como esgotado: ${item.name}`);
-      saveData();
-      render();
     }
 
     searchInput.addEventListener('input', renderCards);
     filterSelect.addEventListener('change', renderCards);
 
     window.decreaseStock = decreaseStock;
-    window.removeProduct = removeProduct;
     window.copyWhatsAppText = copyWhatsAppText;
     window.markSoldOut = markSoldOut;
+    window.removeProduct = removeProduct;
 
     render();
   </script>
