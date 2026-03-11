@@ -3,508 +3,1478 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cadastro Rápido - Segunda Linha</title>
+  <title>Projeto Kauan — Rota por Endereço Exato</title>
+  <link rel="preconnect" href="https://unpkg.com" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
-      --bg: #f3f4f6;
-      --card: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
-      --line: #e5e7eb;
-      --accent: #f59e0b;
-      --accent-2: #fbbf24;
-      --ok: #16a34a;
-      --warn: #ea580c;
-      --off: #dc2626;
-      --soft: #f9fafb;
-      --radius: 18px;
-      --shadow: 0 8px 24px rgba(0,0,0,0.08);
+      --bg: #0b1220;
+      --card: rgba(18, 28, 48, 0.92);
+      --card-2: rgba(23, 35, 61, 0.98);
+      --line: rgba(255,255,255,0.08);
+      --text: #e8eefc;
+      --muted: #9db0d3;
+      --accent: #4f8cff;
+      --accent-2: #72c7ff;
+      --success: #20c997;
+      --warning: #ffcc66;
+      --danger: #ff6b6b;
+      --shadow: 0 18px 50px rgba(0,0,0,.28);
+      --radius: 20px;
     }
 
     * { box-sizing: border-box; }
 
-    body {
+    html, body {
       margin: 0;
-      font-family: Arial, Helvetica, sans-serif;
-      background: var(--bg);
+      padding: 0;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      background: radial-gradient(circle at top, #12213f 0%, var(--bg) 48%, #070d18 100%);
       color: var(--text);
     }
 
-    .container {
-      width: min(1100px, calc(100% - 20px));
-      margin: 16px auto 30px;
+    body { min-height: 100vh; }
+
+    .wrap {
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 22px;
     }
 
-    .header {
-      background: linear-gradient(135deg, #fff7ed, #ffffff);
-      border: 1px solid var(--line);
-      border-radius: 22px;
-      padding: 18px;
-      box-shadow: var(--shadow);
-      margin-bottom: 16px;
-    }
-
-    .header h1 {
-      margin: 0 0 6px;
-      font-size: clamp(24px, 4vw, 32px);
-    }
-
-    .header p {
-      margin: 0;
-      color: var(--muted);
-      font-size: 15px;
-    }
-
-    .layout {
+    .hero {
       display: grid;
-      grid-template-columns: 320px 1fr;
-      gap: 16px;
-      align-items: start;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 18px;
+      margin-bottom: 18px;
     }
 
-    .panel {
-      background: var(--card);
+    .hero-card, .panel, .map-card, .table-card, .route-card {
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.015));
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      padding: 16px;
       box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
     }
 
-    .panel h2 {
-      margin: 0 0 14px;
-      font-size: 20px;
-    }
-
-    .form-grid {
-      display: grid;
-      gap: 12px;
-    }
-
-    label {
-      display: grid;
-      gap: 6px;
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    input, textarea, select {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 14px;
-      border: 1px solid var(--line);
-      background: #fff;
-      color: var(--text);
-      font-size: 15px;
-      outline: none;
-    }
-
-    input:focus, textarea:focus, select:focus {
-      border-color: #f59e0b;
-      box-shadow: 0 0 0 3px rgba(245,158,11,0.15);
-    }
-
-    textarea {
-      min-height: 80px;
-      resize: vertical;
-    }
-
-    .preview {
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      object-fit: cover;
-      display: none;
-      border-radius: 14px;
-      border: 1px solid var(--line);
-      background: var(--soft);
-    }
-
-    .actions {
-      display: grid;
-      gap: 10px;
-    }
-
-    button {
-      border: none;
-      border-radius: 14px;
-      padding: 13px 14px;
-      font-weight: 700;
-      font-size: 15px;
-      cursor: pointer;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #111827;
-    }
-
-    .btn-soft {
-      background: #f3f4f6;
-      color: #111827;
-      border: 1px solid var(--line);
-    }
-
-    .helper {
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.5;
-    }
-
-    .toolbar {
-      display: grid;
-      grid-template-columns: 1fr 200px;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 14px;
-    }
-
-    .card {
-      background: #fff;
-      border: 1px solid var(--line);
-      border-radius: 18px;
+    .hero-card {
+      padding: 24px;
+      position: relative;
       overflow: hidden;
     }
 
-    .card-image {
-      height: 170px;
-      background: var(--soft);
-      position: relative;
-    }
-
-    .card-image img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .badge {
+    .hero-card::after {
+      content: "";
       position: absolute;
-      top: 10px;
-      left: 10px;
-      padding: 6px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      background: #fff;
-      border: 1px solid var(--line);
+      width: 260px;
+      height: 260px;
+      right: -50px;
+      top: -50px;
+      background: radial-gradient(circle, rgba(79,140,255,.22), transparent 70%);
+      pointer-events: none;
     }
 
-    .status-ok { color: var(--ok); }
-    .status-warn { color: var(--warn); }
-    .status-off { color: var(--off); }
-
-    .card-body {
-      padding: 14px;
-    }
-
-    .card h3 {
-      margin: 0 0 8px;
-      font-size: 18px;
-      line-height: 1.3;
-    }
-
-    .price {
-      font-size: 25px;
+    .title {
+      font-size: 34px;
+      line-height: 1.05;
       font-weight: 800;
-      margin-bottom: 8px;
+      margin: 0 0 10px;
+      letter-spacing: -.02em;
     }
 
-    .meta {
+    .subtitle {
       color: var(--muted);
-      font-size: 14px;
-      line-height: 1.45;
-      min-height: 40px;
+      font-size: 15px;
+      line-height: 1.55;
+      max-width: 760px;
+      margin: 0;
     }
 
-    .stock {
-      margin-top: 12px;
-      background: var(--soft);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 10px 12px;
-      display: flex;
-      justify-content: space-between;
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    .card-actions {
+    .hero-side {
+      padding: 18px;
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 12px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      align-content: stretch;
+    }
+
+    .metric {
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      min-height: 104px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .metric .k {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .metric .v {
+      font-weight: 800;
+      font-size: 28px;
+      line-height: 1.1;
+    }
+
+    .metric .s {
+      color: #b9c8e3;
+      font-size: 12px;
+      margin-top: 6px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 480px 1fr;
+      gap: 18px;
+    }
+
+    .panel {
+      padding: 18px;
+      background: rgba(10, 17, 31, 0.9);
+      position: sticky;
+      top: 16px;
+      height: fit-content;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0 0 14px;
     }
 
     .mini {
-      padding: 11px 10px;
-      font-size: 13px;
-    }
-
-    .empty {
-      text-align: center;
-      padding: 26px 16px;
       color: var(--muted);
-      border: 1px dashed var(--line);
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .field { margin-bottom: 14px; }
+
+    .field label {
+      display: block;
+      margin-bottom: 8px;
+      color: #d9e4ff;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .input, .textarea {
+      width: 100%;
+      border: 1px solid rgba(255,255,255,.1);
+      background: #0f182b;
+      color: var(--text);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 14px;
+      outline: none;
+      transition: .2s ease;
+    }
+
+    .input:focus, .textarea:focus {
+      border-color: rgba(79,140,255,.7);
+      box-shadow: 0 0 0 4px rgba(79,140,255,.12);
+    }
+
+    .textarea {
+      min-height: 270px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .small-textarea { min-height: 90px; }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btns-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .15s ease, opacity .2s ease, box-shadow .2s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:disabled { opacity: .65; cursor: not-allowed; transform: none; }
+
+    .primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: white;
+      box-shadow: 0 10px 25px rgba(79,140,255,.24);
+    }
+
+    .secondary {
+      background: #18243f;
+      color: #dbe6ff;
+      border: 1px solid rgba(255,255,255,.08);
+    }
+
+    .success-btn {
+      background: linear-gradient(135deg, #1fbf8f, #39d1a1);
+      color: white;
+      box-shadow: 0 10px 25px rgba(31,191,143,.22);
+    }
+
+    .note {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.04);
+      color: #c8d5ef;
+      font-size: 12px;
+      line-height: 1.5;
+      border: 1px solid rgba(255,255,255,.06);
+    }
+
+    .progress-wrap {
+      display: none;
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.035);
+      border: 1px solid rgba(255,255,255,.06);
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .progress-label {
+      font-size: 12px;
+      color: #d9e4ff;
+      font-weight: 800;
+    }
+
+    .progress-percent {
+      font-size: 12px;
+      color: #9db0d3;
+      font-weight: 700;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: rgba(255,255,255,.08);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.06);
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(135deg, #4f8cff, #72c7ff);
+      transition: width .35s ease;
+    }
+
+    .progress-subtext {
+      margin-top: 7px;
+      font-size: 12px;
+      color: #9db0d3;
+      line-height: 1.45;
+    }
+
+    .right {
+      display: grid;
+      gap: 18px;
+    }
+
+    .map-card, .route-card, .table-card { padding: 16px; }
+
+    .head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .head-row h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .pill {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(79,140,255,.12);
+      color: #d7e5ff;
+      font-size: 12px;
+      border: 1px solid rgba(79,140,255,.22);
+      font-weight: 700;
+    }
+
+    #map {
+      width: 100%;
+      height: 520px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.08);
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .summary .box {
+      background: #101a2f;
+      border: 1px solid var(--line);
       border-radius: 16px;
-      background: #fff;
+      padding: 14px;
     }
 
-    @media (max-width: 900px) {
-      .layout { grid-template-columns: 1fr; }
+    .summary .box .label {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 6px;
     }
 
-    @media (max-width: 640px) {
-      .container { width: min(100% - 12px, 1100px); }
-      .panel, .header { padding: 14px; }
-      .toolbar, .card-actions { grid-template-columns: 1fr; }
+    .summary .box .value {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .summary .box .sub {
+      margin-top: 6px;
+      color: #c7d4ee;
+      font-size: 12px;
+    }
+
+    .route-list { display: grid; gap: 10px; }
+
+    .step {
+      display: grid;
+      grid-template-columns: 52px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px;
+      border-radius: 16px;
+      background: #0f182b;
+      border: 1px solid rgba(255,255,255,.07);
+    }
+
+    .badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(79,140,255,.24), rgba(114,199,255,.15));
+      border: 1px solid rgba(79,140,255,.24);
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .step .city {
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .step .meta {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 4px;
+      line-height: 1.45;
+    }
+
+    .leg {
+      text-align: right;
+      font-size: 13px;
+      color: #dbe6ff;
+      font-weight: 700;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 16px;
+      background: #0f182b;
+      border: 1px solid rgba(255,255,255,.07);
+    }
+
+    th, td {
+      padding: 12px 10px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+      font-size: 13px;
+      vertical-align: top;
+    }
+
+    th {
+      color: #d8e4ff;
+      background: rgba(255,255,255,.03);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.05);
+      font-size: 12px;
+      color: #d8e4ff;
+      border: 1px solid rgba(255,255,255,.06);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warning);
+      box-shadow: 0 0 14px rgba(255, 204, 102, .5);
+    }
+
+    .ok { background: var(--success); box-shadow: 0 0 14px rgba(32, 201, 151, .45); }
+    .err { background: var(--danger); box-shadow: 0 0 14px rgba(255, 107, 107, .45); }
+
+    .footer-tip {
+      color: #9fb3d7;
+      font-size: 12px;
+      margin-top: 10px;
+      line-height: 1.5;
+    }
+
+    .link-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: rgba(79,140,255,.12);
+      color: #d7e5ff;
+      border: 1px solid rgba(79,140,255,.22);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .print-only { display: none; }
+
+    @media (max-width: 1120px) {
+      .hero, .grid { grid-template-columns: 1fr; }
+      .panel { position: static; }
+      .summary { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 700px) {
+      .wrap { padding: 14px; }
+      .title { font-size: 28px; }
+      .hero-side, .row, .btns, .btns-2, .summary { grid-template-columns: 1fr; }
+      #map { height: 380px; }
+      .step { grid-template-columns: 48px 1fr; }
+      .leg { grid-column: 2; text-align: left; }
+    }
+
+    @media print {
+      html, body {
+        background: #fff !important;
+        color: #111 !important;
+      }
+
+      body { min-height: auto; }
+      .wrap { max-width: 100%; padding: 0; }
+      .hero, .panel, .footer-tip, .status { display: none !important; }
+      .right { display: block; }
+
+      .map-card, .route-card, .table-card {
+        background: #fff !important;
+        color: #111 !important;
+        border: 1px solid #d9d9d9 !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        border-radius: 10px !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+        margin-bottom: 14px;
+        padding: 12px !important;
+      }
+
+      .print-only { display: block !important; }
+
+      .print-header {
+        margin-bottom: 14px;
+        border: 1px solid #d9d9d9;
+        border-radius: 10px;
+        padding: 12px;
+        page-break-inside: avoid;
+      }
+
+      .print-title {
+        font-size: 22px;
+        font-weight: 800;
+        color: #111;
+        margin-bottom: 6px;
+      }
+
+      .print-subtitle {
+        font-size: 12px;
+        color: #666;
+        margin-bottom: 10px;
+      }
+
+      .print-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+      }
+
+      .print-box {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 8px;
+      }
+
+      .print-box .k {
+        font-size: 10px;
+        color: #666;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+      }
+
+      .print-box .v {
+        font-size: 13px;
+        font-weight: 700;
+        color: #111;
+      }
+
+      .head-row h3,
+      .step .city,
+      th,
+      td,
+      .summary .box .value,
+      .leg {
+        color: #111 !important;
+      }
+
+      .pill,
+      .summary .box,
+      .step,
+      table,
+      .link-btn {
+        background: #fff !important;
+        color: #111 !important;
+        border: 1px solid #d9d9d9 !important;
+        box-shadow: none !important;
+      }
+
+      .summary { grid-template-columns: repeat(2, 1fr); }
+
+      .summary .box .label,
+      .summary .box .sub,
+      .step .meta {
+        color: #666 !important;
+      }
+
+      .badge {
+        background: #f3f3f3 !important;
+        color: #111 !important;
+        border: 1px solid #d0d0d0 !important;
+      }
+
+      #map {
+        height: 260px !important;
+        border: 1px solid #d9d9d9 !important;
+        page-break-inside: avoid;
+      }
+
+      table { font-size: 11px; }
+      th, td { padding: 8px 6px; }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <section class="header">
-      <h1>Cadastro rápido de produtos</h1>
-      <p>Modelo simples para cadastrar foto, valor e quantidade, e depois baixar o estoque.</p>
-    </section>
-
-    <section class="layout">
-      <div class="panel">
-        <h2>Novo produto</h2>
-        <div class="form-grid">
-          <label>
-            Foto
-            <input type="file" id="photoInput" accept="image/*" />
-            <img id="preview" class="preview" alt="Prévia da imagem" />
-          </label>
-
-          <label>
-            Produto
-            <input type="text" id="nameInput" placeholder="Nome do produto" />
-          </label>
-
-          <label>
-            Valor
-            <input type="number" id="priceInput" placeholder="0,00" step="0.01" min="0" />
-          </label>
-
-          <label>
-            Quantidade
-            <input type="number" id="stockInput" placeholder="0" min="0" step="1" />
-          </label>
-
-          <label>
-            Observação
-            <textarea id="noteInput" placeholder="Detalhe rápido do produto"></textarea>
-          </label>
-
-          <div class="actions">
-            <button class="btn-primary" id="saveBtn">Salvar produto</button>
-            <button class="btn-soft" id="fillDemoBtn" type="button">Preencher exemplo</button>
-            <button class="btn-soft" id="clearBtn" type="button">Limpar</button>
-          </div>
-
-          <div class="helper">Pensado para o operador usar sem tela poluída.</div>
+  <div class="wrap">
+    <section class="hero">
+      <div class="hero-card">
+        <h1 class="title">Projeto Kauan — Rota por Endereço Exato</h1>
+        <p class="subtitle">
+          Essa versão foi pensada para trabalhar com o endereço exato de cada cliente. Cole um pedido por linha, com o endereço completo, e o sistema monta uma rota mais precisa dentro da cidade.
+        </p>
+      </div>
+      <div class="hero-card hero-side">
+        <div class="metric">
+          <div class="k">Modo</div>
+          <div class="v" id="metricMode">Endereços</div>
+          <div class="s">Rota detalhada por cliente</div>
+        </div>
+        <div class="metric">
+          <div class="k">Cidade foco</div>
+          <div class="v" id="metricCity">-</div>
+          <div class="s">Cidade usada como base da rota</div>
+        </div>
+        <div class="metric">
+          <div class="k">Pedidos válidos</div>
+          <div class="v" id="metricOrders">0</div>
+          <div class="s">Endereços localizados com sucesso</div>
+        </div>
+        <div class="metric">
+          <div class="k">Mapa</div>
+          <div class="v">Ao vivo</div>
+          <div class="s">Rota ponto a ponto</div>
         </div>
       </div>
+    </section>
 
-      <div class="panel">
-        <h2>Produtos</h2>
-
-        <div class="toolbar">
-          <input type="text" id="searchInput" placeholder="Buscar produto" />
-          <select id="filterSelect">
-            <option value="all">Todos</option>
-            <option value="available">Disponíveis</option>
-            <option value="soldout">Esgotados</option>
-          </select>
+    <section class="grid">
+      <aside class="panel">
+        <h2 class="section-title">Entrada dos pedidos</h2>
+        <div class="mini">
+          Cole os pedidos com o máximo de detalhe possível: cliente, rua, número, bairro, cidade e estado. Quanto mais completo, melhor fica a precisão.
         </div>
 
-        <div id="cards" class="cards"></div>
+        <div class="field">
+          <label for="cityFilter">Cidade base da rota</label>
+          <input id="cityFilter" class="input" value="Cascavel, PR" placeholder="Ex.: Cascavel, PR" />
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="driverName">Motorista</label>
+            <input id="driverName" class="input" placeholder="Ex.: João da Silva" />
+          </div>
+          <div class="field">
+            <label for="plate">Placa</label>
+            <input id="plate" class="input" placeholder="Ex.: ABC-1D23" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="vehicleKml">Consumo do veículo (km/L)</label>
+            <input id="vehicleKml" class="input" type="number" min="1" step="0.1" value="8.5" />
+          </div>
+          <div class="field">
+            <label for="dieselPrice">Diesel (R$/L)</label>
+            <input id="dieselPrice" class="input" type="number" min="0" step="0.01" value="6.19" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="notes">Observações da rota</label>
+          <textarea id="notes" class="textarea small-textarea" placeholder="Ex.: começar pelo centro, cliente da Rua Paraná recebe até 11h, ligar antes de chegar..."></textarea>
+        </div>
+
+        <div class="field">
+          <label for="orders">Pedidos / endereços completos</label>
+          <textarea id="orders" class="textarea" placeholder="Exemplo:
+Pedido 101 | Cliente: Loja Alfa | Rua Paraná, 1200 - Centro - Cascavel, PR
+Pedido 102 | Cliente: Auto Peças Beta | Av. Brasil, 5400 - Centro - Cascavel, PR
+Pedido 103 | Cliente: Mercado Gama | Rua São Paulo, 800 - Centro - Cascavel, PR
+Pedido 104 | Cliente: Cliente Delta | Rua Pio XII, 1550 - Neva - Cascavel, PR"></textarea>
+        </div>
+
+        <div class="btns">
+          <button class="primary" id="calcBtn">Calcular rota por endereço</button>
+          <button class="secondary" id="demoBtn">Carregar exemplo</button>
+          <button class="secondary" id="clearBtn">Limpar</button>
+          <button class="secondary" id="copyBtn">Copiar sequência</button>
+        </div>
+
+        <div class="btns-2">
+          <button class="success-btn" id="printBtn">Imprimir rota</button>
+          <button class="secondary" id="resetMapBtn">Recentralizar mapa</button>
+        </div>
+
+        <div id="progressWrap" class="progress-wrap">
+          <div class="progress-top">
+            <span id="progressLabel" class="progress-label">Processando...</span>
+            <span id="progressPercent" class="progress-percent">0%</span>
+          </div>
+
+          <div class="progress-track">
+            <div id="progressBar" class="progress-bar"></div>
+          </div>
+
+          <div id="progressSubtext" class="progress-subtext">
+            Preparando cálculo...
+          </div>
+        </div>
+
+        <div class="note">
+          <strong>Dica:</strong> use sempre <em>rua + número + bairro + cidade + UF</em>. Essa versão é ideal para outro repositório só para rota detalhada dentro da cidade.
+        </div>
+      </aside>
+
+      <div class="right">
+        <div class="print-only print-header">
+          <div class="print-title">Rota por Endereço Exato — Projeto Kauan</div>
+          <div class="print-subtitle">Resumo pronto para impressão</div>
+          <div class="print-grid">
+            <div class="print-box"><div class="k">Cidade</div><div class="v" id="printCity">-</div></div>
+            <div class="print-box"><div class="k">Motorista</div><div class="v" id="printDriver">-</div></div>
+            <div class="print-box"><div class="k">Placa</div><div class="v" id="printPlate">-</div></div>
+            <div class="print-box"><div class="k">Observações</div><div class="v" id="printNotes">-</div></div>
+          </div>
+        </div>
+
+        <section class="map-card">
+          <div class="head-row">
+            <h3>Mapa da rota detalhada</h3>
+            <div class="status"><span class="dot" id="statusDot"></span><span id="statusText">Aguardando cálculo</span></div>
+          </div>
+          <div id="map"></div>
+          <div class="footer-tip">
+            A ferramenta tenta localizar cada endereço completo. Se a rota online falhar, ela usa uma sequência por proximidade para não travar.
+          </div>
+        </section>
+
+        <section class="route-card">
+          <div class="head-row">
+            <h3>Resumo da rota sugerida</h3>
+            <span class="pill" id="pillMode">Sequência otimizada</span>
+          </div>
+
+          <div class="summary">
+            <div class="box">
+              <div class="label">Paradas</div>
+              <div class="value" id="sumStops">0</div>
+              <div class="sub">Endereços válidos na rota</div>
+            </div>
+            <div class="box">
+              <div class="label">Distância</div>
+              <div class="value" id="sumDistance">0 km</div>
+              <div class="sub">Soma aproximada do trajeto</div>
+            </div>
+            <div class="box">
+              <div class="label">Tempo</div>
+              <div class="value" id="sumTime">0h</div>
+              <div class="sub">Estimativa de deslocamento</div>
+            </div>
+            <div class="box">
+              <div class="label">Custo diesel</div>
+              <div class="value" id="sumFuelCost">R$ 0,00</div>
+              <div class="sub">Conforme km/L informado</div>
+            </div>
+          </div>
+
+          <div class="route-list" id="routeList">
+            <div class="step">
+              <div class="badge">•</div>
+              <div>
+                <div class="city">Nenhuma rota calculada ainda</div>
+                <div class="meta">Cole os endereços e clique em “Calcular rota por endereço”.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="table-card">
+          <div class="head-row">
+            <h3>Endereços localizados</h3>
+            <span class="pill" id="addressCountPill">0 endereços</span>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Pedido / cliente</th>
+                <th>Endereço localizado</th>
+                <th>Status</th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody id="addressTableBody">
+              <tr>
+                <td colspan="5">Nenhum dado por enquanto.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
       </div>
     </section>
   </div>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const photoInput = document.getElementById('photoInput');
-    const preview = document.getElementById('preview');
-    const nameInput = document.getElementById('nameInput');
-    const priceInput = document.getElementById('priceInput');
-    const stockInput = document.getElementById('stockInput');
-    const noteInput = document.getElementById('noteInput');
-    const saveBtn = document.getElementById('saveBtn');
-    const fillDemoBtn = document.getElementById('fillDemoBtn');
-    const clearBtn = document.getElementById('clearBtn');
-    const cards = document.getElementById('cards');
-    const searchInput = document.getElementById('searchInput');
-    const filterSelect = document.getElementById('filterSelect');
+    const map = L.map('map', { zoomControl: true }).setView([-24.96, -53.46], 12);
 
-    let currentImage = '';
-    let products = JSON.parse(localStorage.getItem('segundaLinhaProductsSimple') || '[]');
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap'
+    }).addTo(map);
 
-    function money(v) {
-      return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const els = {
+      cityFilter: document.getElementById('cityFilter'),
+      driverName: document.getElementById('driverName'),
+      plate: document.getElementById('plate'),
+      notes: document.getElementById('notes'),
+      orders: document.getElementById('orders'),
+      vehicleKml: document.getElementById('vehicleKml'),
+      dieselPrice: document.getElementById('dieselPrice'),
+      calcBtn: document.getElementById('calcBtn'),
+      demoBtn: document.getElementById('demoBtn'),
+      clearBtn: document.getElementById('clearBtn'),
+      copyBtn: document.getElementById('copyBtn'),
+      printBtn: document.getElementById('printBtn'),
+      resetMapBtn: document.getElementById('resetMapBtn'),
+      metricMode: document.getElementById('metricMode'),
+      metricCity: document.getElementById('metricCity'),
+      metricOrders: document.getElementById('metricOrders'),
+      statusText: document.getElementById('statusText'),
+      statusDot: document.getElementById('statusDot'),
+      sumStops: document.getElementById('sumStops'),
+      sumDistance: document.getElementById('sumDistance'),
+      sumTime: document.getElementById('sumTime'),
+      sumFuelCost: document.getElementById('sumFuelCost'),
+      routeList: document.getElementById('routeList'),
+      addressTableBody: document.getElementById('addressTableBody'),
+      addressCountPill: document.getElementById('addressCountPill'),
+      pillMode: document.getElementById('pillMode'),
+      printCity: document.getElementById('printCity'),
+      printDriver: document.getElementById('printDriver'),
+      printPlate: document.getElementById('printPlate'),
+      printNotes: document.getElementById('printNotes'),
+      progressWrap: document.getElementById('progressWrap'),
+      progressBar: document.getElementById('progressBar'),
+      progressLabel: document.getElementById('progressLabel'),
+      progressPercent: document.getElementById('progressPercent'),
+      progressSubtext: document.getElementById('progressSubtext')
+    };
+
+    let currentMarkers = [];
+    let currentRouteLayer = null;
+    let lastRouteText = '';
+    let lastValidPoints = [];
+    let progressHideTimer = null;
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
     }
 
-    function saveData() {
-      localStorage.setItem('segundaLinhaProductsSimple', JSON.stringify(products));
+    async function fetchWithTimeout(url, options = {}, timeout = 12000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeout);
+
+      try {
+        const response = await fetch(url, {
+          ...options,
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        return response;
+      } catch (error) {
+        clearTimeout(timer);
+        throw error;
+      }
     }
 
-    function getStatus(stock) {
-      if (stock <= 0) return { label: 'Esgotado', className: 'status-off' };
-      if (stock <= 2) return { label: 'Poucas unid.', className: 'status-warn' };
-      return { label: 'Disponível', className: 'status-ok' };
+    function normalizeText(text) {
+      return String(text || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9\s,-]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
     }
 
-    function clearForm() {
-      nameInput.value = '';
-      priceInput.value = '';
-      stockInput.value = '';
-      noteInput.value = '';
-      photoInput.value = '';
-      preview.src = '';
-      preview.style.display = 'none';
-      currentImage = '';
+    function extractLines(raw) {
+      return String(raw || '')
+        .split(/\n+/)
+        .map(line => line.trim())
+        .filter(Boolean);
     }
 
-    photoInput.addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        currentImage = reader.result;
-        preview.src = currentImage;
-        preview.style.display = 'block';
+    function setStatus(text, type = 'loading') {
+      els.statusText.textContent = text;
+      els.statusDot.className = 'dot';
+      if (type === 'ok') els.statusDot.classList.add('ok');
+      if (type === 'err') els.statusDot.classList.add('err');
+    }
+
+    function escapeHtml(str = '') {
+      return String(str)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    function showProgress() {
+      if (progressHideTimer) {
+        clearTimeout(progressHideTimer);
+        progressHideTimer = null;
+      }
+      els.progressWrap.style.display = 'block';
+      updateProgress(0, 'Iniciando...', 'Preparando cálculo da rota');
+    }
+
+    function hideProgress() {
+      if (progressHideTimer) clearTimeout(progressHideTimer);
+      progressHideTimer = setTimeout(() => {
+        els.progressWrap.style.display = 'none';
+        els.progressBar.style.width = '0%';
+        els.progressPercent.textContent = '0%';
+        els.progressLabel.textContent = 'Processando...';
+        els.progressSubtext.textContent = 'Preparando cálculo...';
+      }, 700);
+    }
+
+    function updateProgress(percent, label, subtext = '') {
+      const safePercent = Math.max(0, Math.min(100, percent));
+      els.progressBar.style.width = `${safePercent}%`;
+      els.progressPercent.textContent = `${Math.round(safePercent)}%`;
+      els.progressLabel.textContent = label || 'Processando...';
+      els.progressSubtext.textContent = subtext || '';
+    }
+
+    function updatePrintInfo() {
+      els.printCity.textContent = els.cityFilter.value.trim() || '-';
+      els.printDriver.textContent = els.driverName.value.trim() || '-';
+      els.printPlate.textContent = els.plate.value.trim() || '-';
+      els.printNotes.textContent = els.notes.value.trim() || '-';
+    }
+
+    async function geocodeAddress(query, cityFilter) {
+      const base = String(query || '').trim();
+      const tries = [base];
+
+      const normalized = base
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim();
+
+      if (normalized && normalized !== base) tries.push(normalized);
+
+      if (cityFilter && !normalizeText(base).includes(normalizeText(cityFilter))) {
+        tries.push(`${base}, ${cityFilter}`);
+        if (normalized && normalized !== base) tries.push(`${normalized}, ${cityFilter}`);
+      }
+
+      tries.push(`${base}, Brasil`);
+      if (normalized && normalized !== base) tries.push(`${normalized}, Brasil`);
+
+      let lastError = null;
+
+      for (const attempt of tries) {
+        const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=1&countrycodes=br&q=${encodeURIComponent(attempt)}`;
+
+        for (let retry = 0; retry < 3; retry++) {
+          try {
+            await sleep(350);
+
+            const res = await fetchWithTimeout(url, {
+              headers: { 'Accept': 'application/json' }
+            }, 12000);
+
+            if (!res.ok) {
+              lastError = new Error(`Erro HTTP ${res.status}`);
+              await sleep(700);
+              continue;
+            }
+
+            const data = await res.json();
+            if (!data.length) break;
+
+            const item = data[0];
+            const addr = item.address || {};
+            const city = addr.city || addr.town || addr.village || addr.municipality || cityFilter || '';
+            const stateCode = addr.state_code || '';
+            const displayCity = stateCode ? `${city}, ${stateCode}` : city;
+
+            return {
+              query: base,
+              label: item.display_name,
+              lat: Number(item.lat),
+              lon: Number(item.lon),
+              displayCity,
+              street: [addr.road, addr.house_number].filter(Boolean).join(', ') || base,
+              neighborhood: addr.suburb || addr.neighbourhood || addr.city_district || '',
+              city: displayCity || cityFilter || ''
+            };
+          } catch (error) {
+            lastError = error;
+            await sleep(900);
+          }
+        }
+      }
+
+      console.warn('Falha ao localizar endereço:', base, lastError);
+      return null;
+    }
+
+    async function buildOptimizedRoute(points) {
+      if (points.length > 12) {
+        throw new Error('Muitos pontos para rota online pública.');
+      }
+
+      const coords = points.map(p => `${p.lon},${p.lat}`).join(';');
+      const url = `https://router.project-osrm.org/trip/v1/driving/${coords}?roundtrip=false&source=first&steps=true&geometries=geojson&overview=full`;
+      const res = await fetchWithTimeout(url, {}, 15000);
+
+      if (!res.ok) {
+        throw new Error(`Falha ao calcular rota online. HTTP ${res.status}`);
+      }
+
+      const data = await res.json();
+      if (!data.trips || !data.trips.length || !data.waypoints || !data.waypoints.length) {
+        throw new Error('Rota online não encontrada.');
+      }
+
+      return data;
+    }
+
+    function haversineKm(a, b) {
+      const R = 6371;
+      const dLat = (b.lat - a.lat) * Math.PI / 180;
+      const dLon = (b.lon - a.lon) * Math.PI / 180;
+      const lat1 = a.lat * Math.PI / 180;
+      const lat2 = b.lat * Math.PI / 180;
+      const x = Math.sin(dLat / 2) ** 2 + Math.sin(dLon / 2) ** 2 * Math.cos(lat1) * Math.cos(lat2);
+      const c = 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+      return R * c;
+    }
+
+    function buildFallbackRoute(points) {
+      const remaining = points.slice(1);
+      const ordered = [points[0]];
+      let current = points[0];
+
+      while (remaining.length) {
+        let bestIdx = 0;
+        let bestDist = Infinity;
+        for (let i = 0; i < remaining.length; i++) {
+          const d = haversineKm(current, remaining[i]);
+          if (d < bestDist) {
+            bestDist = d;
+            bestIdx = i;
+          }
+        }
+        const next = remaining.splice(bestIdx, 1)[0];
+        ordered.push(next);
+        current = next;
+      }
+
+      const legs = [];
+      let totalDistance = 0;
+      let totalDuration = 0;
+
+      for (let i = 1; i < ordered.length; i++) {
+        const km = haversineKm(ordered[i - 1], ordered[i]) * 1.18;
+        const meters = km * 1000;
+        const seconds = (km / 28) * 3600;
+        legs.push({ distance: meters, duration: seconds });
+        totalDistance += meters;
+        totalDuration += seconds;
+      }
+
+      return {
+        orderedPoints: ordered,
+        legs,
+        totalDistance,
+        totalDuration,
+        geojson: {
+          type: 'Feature',
+          geometry: { type: 'LineString', coordinates: ordered.map(p => [p.lon, p.lat]) },
+          properties: {}
+        },
+        fallback: true
       };
-      reader.readAsDataURL(file);
-    });
-
-    fillDemoBtn.addEventListener('click', () => {
-      nameInput.value = 'Grelha Inox 40cm';
-      priceInput.value = '79.90';
-      stockInput.value = '5';
-      noteInput.value = 'Pequeno detalhe estético';
-    });
-
-    clearBtn.addEventListener('click', clearForm);
-
-    saveBtn.addEventListener('click', () => {
-      const name = nameInput.value.trim();
-      const price = parseFloat(priceInput.value);
-      const stock = parseInt(stockInput.value, 10);
-      const note = noteInput.value.trim();
-
-      if (!name) return alert('Digite o nome do produto.');
-      if (Number.isNaN(price) || price < 0) return alert('Digite um valor válido.');
-      if (Number.isNaN(stock) || stock < 0) return alert('Digite uma quantidade válida.');
-
-      products.unshift({
-        id: Date.now(),
-        name,
-        price,
-        stock,
-        note,
-        image: currentImage || 'https://images.unsplash.com/photo-1519710164239-da123dc03ef4?auto=format&fit=crop&w=900&q=80'
-      });
-
-      saveData();
-      render();
-      clearForm();
-    });
-
-    function decreaseStock(id) {
-      const item = products.find(p => p.id === id);
-      if (!item || item.stock <= 0) return;
-      item.stock -= 1;
-      saveData();
-      render();
     }
 
-    function markSoldOut(id) {
-      const item = products.find(p => p.id === id);
-      if (!item) return;
-      item.stock = 0;
-      saveData();
-      render();
+    function formatKm(meters) {
+      return `${(meters / 1000).toFixed(1).replace('.', ',')} km`;
     }
 
-    function removeProduct(id) {
-      products = products.filter(p => p.id !== id);
-      saveData();
-      render();
+    function formatDuration(seconds) {
+      const h = Math.floor(seconds / 3600);
+      const m = Math.round((seconds % 3600) / 60);
+      if (h <= 0) return `${m} min`;
+      return `${h}h ${m.toString().padStart(2, '0')}min`;
     }
 
-    function copyWhatsAppText(id) {
-      const item = products.find(p => p.id === id);
-      if (!item) return;
-      const text = `${item.name}
-Valor: ${money(item.price)}
-Quantidade: ${item.stock}
-Observação: ${item.note || 'Sem observação'}`;
-      navigator.clipboard.writeText(text).then(() => {
-        alert('Texto copiado.');
+    function formatMoney(value) {
+      return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function clearMap() {
+      currentMarkers.forEach(m => map.removeLayer(m));
+      currentMarkers = [];
+      if (currentRouteLayer) {
+        map.removeLayer(currentRouteLayer);
+        currentRouteLayer = null;
+      }
+    }
+
+    function googleMapsLink(point) {
+      return `https://www.google.com/maps/search/?api=1&query=${point.lat},${point.lon}`;
+    }
+
+    function renderMarkers(orderedPoints) {
+      orderedPoints.forEach((p, idx) => {
+        const marker = L.marker([p.lat, p.lon]).addTo(map);
+        marker.bindPopup(
+          `<strong>${idx === 0 ? 'Saída' : 'Parada ' + idx}</strong><br>${escapeHtml(p.client || p.original)}<br><small>${escapeHtml(p.label || '')}</small>`
+        );
+        currentMarkers.push(marker);
       });
     }
 
-    function renderCards() {
-      const term = searchInput.value.trim().toLowerCase();
-      const filter = filterSelect.value;
+    function renderRoute(geojson) {
+      currentRouteLayer = L.geoJSON(geojson, {
+        style: {
+          color: '#4f8cff',
+          weight: 5,
+          opacity: 0.95
+        }
+      }).addTo(map);
 
-      let filtered = products.filter(p => p.name.toLowerCase().includes(term));
+      try {
+        map.fitBounds(currentRouteLayer.getBounds(), { padding: [30, 30] });
+      } catch {}
+    }
 
-      if (filter === 'available') filtered = filtered.filter(p => p.stock > 0);
-      if (filter === 'soldout') filtered = filtered.filter(p => p.stock <= 0);
-
-      if (!filtered.length) {
-        cards.innerHTML = '<div class="empty">Nenhum produto cadastrado.</div>';
+    function renderTable(rows) {
+      if (!rows.length) {
+        els.addressTableBody.innerHTML = '<tr><td colspan="5">Nenhum dado por enquanto.</td></tr>';
+        els.addressCountPill.textContent = '0 endereços';
+        els.metricOrders.textContent = '0';
         return;
       }
 
-      cards.innerHTML = filtered.map(item => {
-        const status = getStatus(item.stock);
-        return `
-          <article class="card">
-            <div class="card-image">
-              <img src="${item.image}" alt="${item.name}" />
-              <div class="badge ${status.className}">${status.label}</div>
+      els.addressTableBody.innerHTML = rows.map((r, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${escapeHtml(r.original)}</td>
+          <td>${escapeHtml(r.label || r.query)}</td>
+          <td>${r.error ? 'Não localizado' : 'OK'}</td>
+          <td>${r.error ? '-' : `<a class="link-btn" target="_blank" rel="noopener noreferrer" href="${googleMapsLink(r)}">Abrir mapa</a>`}</td>
+        </tr>
+      `).join('');
+
+      els.addressCountPill.textContent = `${rows.length} endereços`;
+      els.metricOrders.textContent = String(rows.length);
+    }
+
+    function extractClientName(line, index) {
+      const match = line.match(/cliente\s*:\s*([^|\-]+)/i);
+      if (match && match[1]) return match[1].trim();
+      return `Entrega ${index + 1}`;
+    }
+
+    function renderRouteSteps(ordered, legs, totalDistance, totalDuration, fuelCost, fallback = false) {
+      els.sumStops.textContent = Math.max(ordered.length - 1, 0);
+      els.sumDistance.textContent = formatKm(totalDistance);
+      els.sumTime.textContent = formatDuration(totalDuration);
+      els.sumFuelCost.textContent = formatMoney(fuelCost);
+      els.pillMode.textContent = fallback ? 'Estimativa por proximidade' : 'Sequência otimizada';
+      els.metricMode.textContent = fallback ? 'Fallback local' : 'Endereços';
+
+      let html = '';
+      let copyLines = [];
+
+      for (let i = 0; i < ordered.length; i++) {
+        const p = ordered[i];
+        const prevLeg = i === 0 ? null : legs[i - 1];
+        const title = i === 0 ? 'Saída' : `Parada ${i}`;
+        const mainName = i === 0 ? (p.city || p.displayCity || p.query) : (p.client || `Entrega ${i}`);
+
+        copyLines.push(`${i === 0 ? 'Saída' : i + 'ª parada'}: ${mainName} - ${p.street || p.query}`);
+
+        html += `
+          <div class="step">
+            <div class="badge">${i === 0 ? 'S' : i}</div>
+            <div>
+              <div class="city">${title} — ${escapeHtml(mainName)}</div>
+              <div class="meta">${escapeHtml(i === 0 ? (p.city || p.displayCity || p.query) : (p.street || p.query))}${p.neighborhood ? ` • ${escapeHtml(p.neighborhood)}` : ''}${fallback ? ' • estimativa por proximidade' : ''}</div>
             </div>
-            <div class="card-body">
-              <h3>${item.name}</h3>
-              <div class="price">${money(item.price)}</div>
-              <div class="meta">${item.note || 'Sem observação.'}</div>
-              <div class="stock">
-                <span>Quantidade</span>
-                <strong>${item.stock}</strong>
-              </div>
-              <div class="card-actions">
-                <button class="btn-primary mini" onclick="decreaseStock(${item.id})">Baixar 1</button>
-                <button class="btn-soft mini" onclick="copyWhatsAppText(${item.id})">Copiar</button>
-                <button class="btn-soft mini" onclick="markSoldOut(${item.id})">Esgotado</button>
-                <button class="btn-soft mini" onclick="removeProduct(${item.id})">Excluir</button>
-              </div>
-            </div>
-          </article>
+            <div class="leg">${prevLeg ? `${formatKm(prevLeg.distance)}<br><span style="color:#9db0d3;font-weight:600">${formatDuration(prevLeg.duration)}</span>` : 'Início'}</div>
+          </div>
         `;
-      }).join('');
+      }
+
+      els.routeList.innerHTML = html;
+      lastRouteText = copyLines.join('\n');
     }
 
-    function render() {
-      renderCards();
+    async function calculateRoute() {
+      try {
+        showProgress();
+        updateProgress(5, 'Iniciando', 'Preparando dados para cálculo');
+
+        const cityFilter = els.cityFilter.value.trim();
+        const rawOrders = els.orders.value.trim();
+        els.metricCity.textContent = cityFilter || '-';
+        updatePrintInfo();
+
+        if (!cityFilter) {
+          setStatus('Informe a cidade da rota', 'err');
+          throw new Error('Informe a cidade da rota.');
+        }
+
+        const lines = extractLines(rawOrders);
+        if (!lines.length) {
+          setStatus('Cole ao menos 1 endereço', 'err');
+          throw new Error('Cole ao menos 1 endereço.');
+        }
+
+        els.calcBtn.disabled = true;
+        setStatus('Localizando endereços e calculando rota...');
+        clearMap();
+
+        const geocodedRows = [];
+
+        updateProgress(12, 'Localizando cidade base', `Buscando cidade: ${cityFilter}`);
+        const cityGeo = await geocodeAddress(cityFilter, cityFilter);
+        if (!cityGeo) throw new Error('Não foi possível localizar a cidade base.');
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          const client = extractClientName(line, i);
+
+          const start = 15;
+          const end = 72;
+          const percent = start + ((i + 1) / lines.length) * (end - start);
+
+          updateProgress(
+            percent,
+            `Localizando endereços (${i + 1}/${lines.length})`,
+            `Buscando: ${client}`
+          );
+
+          try {
+            const geo = await geocodeAddress(line, cityFilter);
+            if (!geo) {
+              geocodedRows.push({ original: line, query: line, client, error: true });
+            } else {
+              geocodedRows.push({ original: line, query: line, client, ...geo });
+            }
+          } catch {
+            geocodedRows.push({ original: line, query: line, client, error: true });
+          }
+        }
+
+        const validPoints = geocodedRows.filter(r => !r.error);
+        lastValidPoints = validPoints;
+
+        updateProgress(76, 'Montando tabela', 'Separando endereços válidos');
+        renderTable(validPoints);
+
+        if (!validPoints.length) throw new Error('Nenhum endereço válido foi localizado.');
+
+        const pointsForRoute = [
+          {
+            original: cityFilter,
+            query: cityFilter,
+            client: 'Ponto de saída',
+            street: cityFilter,
+            neighborhood: '',
+            city: cityFilter,
+            ...cityGeo
+          },
+          ...validPoints
+        ];
+
+        let orderedPoints = [];
+        let legs = [];
+        let totalDistance = 0;
+        let totalDuration = 0;
+        let routeGeometry = null;
+        let fallback = false;
+
+        updateProgress(84, 'Calculando rota', 'Montando sequência ideal das entregas');
+
+        try {
+          const routeData = await buildOptimizedRoute(pointsForRoute);
+          const trip = routeData.trips[0];
+          const waypoints = routeData.waypoints || [];
+
+          orderedPoints = waypoints
+            .map((w, index) => ({ waypointIndex: w.waypoint_index, point: pointsForRoute[index] }))
+            .sort((a, b) => a.waypointIndex - b.waypointIndex)
+            .map(item => item.point)
+            .filter(Boolean);
+
+          if (orderedPoints.length !== pointsForRoute.length) {
+            throw new Error('A rota online retornou uma sequência incompleta.');
+          }
+
+          legs = trip.legs || [];
+          totalDistance = trip.distance || legs.reduce((acc, leg) => acc + (leg.distance || 0), 0);
+          totalDuration = trip.duration || legs.reduce((acc, leg) => acc + (leg.duration || 0), 0);
+          routeGeometry = trip.geometry;
+        } catch (onlineError) {
+          console.warn('Falha na rota online, usando fallback local:', onlineError);
+          fallback = true;
+          updateProgress(90, 'Rota online indisponível', 'Usando estimativa por proximidade');
+
+          const fallbackData = buildFallbackRoute(pointsForRoute);
+          orderedPoints = fallbackData.orderedPoints;
+          legs = fallbackData.legs;
+          totalDistance = fallbackData.totalDistance;
+          totalDuration = fallbackData.totalDuration;
+          routeGeometry = fallbackData.geojson;
+        }
+
+        if (!orderedPoints.length) throw new Error('Não foi possível ordenar os endereços da rota.');
+
+        updateProgress(96, 'Finalizando', 'Montando mapa e resumo da rota');
+
+        clearMap();
+        renderMarkers(orderedPoints);
+        renderRoute(routeGeometry);
+
+        const vehicleKml = Math.max(Number(els.vehicleKml.value || 0), 0.1);
+        const dieselPrice = Math.max(Number(els.dieselPrice.value || 0), 0);
+        const liters = (totalDistance / 1000) / vehicleKml;
+        const fuelCost = liters * dieselPrice;
+
+        renderRouteSteps(orderedPoints, legs, totalDistance, totalDuration, fuelCost, fallback);
+        setStatus(fallback ? 'Rota estimada por proximidade (fallback)' : 'Rota calculada com sucesso', 'ok');
+
+        updateProgress(100, 'Concluído', 'Rota pronta para uso');
+        hideProgress();
+      } catch (error) {
+        console.error(error);
+        setStatus(error.message || 'Erro ao calcular rota', 'err');
+        updateProgress(100, 'Erro no processamento', error.message || 'Não foi possível concluir a rota');
+        hideProgress();
+        alert(error.message || 'Erro ao calcular rota.');
+      } finally {
+        els.calcBtn.disabled = false;
+      }
     }
 
-    searchInput.addEventListener('input', renderCards);
-    filterSelect.addEventListener('change', renderCards);
+    els.calcBtn.addEventListener('click', calculateRoute);
 
-    window.decreaseStock = decreaseStock;
-    window.copyWhatsAppText = copyWhatsAppText;
-    window.markSoldOut = markSoldOut;
-    window.removeProduct = removeProduct;
+    els.demoBtn.addEventListener('click', () => {
+      els.cityFilter.value = 'Cascavel, PR';
+      els.driverName.value = 'Kauan';
+      els.plate.value = 'ABC-1D23';
+      els.notes.value = 'Começar pelo Centro e deixar a região da Neva por último.';
+      els.orders.value = [
+        'Pedido 101 | Cliente: Loja Alfa | Rua Paraná, 1200 - Centro - Cascavel, PR',
+        'Pedido 102 | Cliente: Auto Peças Beta | Av. Brasil, 5400 - Centro - Cascavel, PR',
+        'Pedido 103 | Cliente: Mercado Gama | Rua São Paulo, 800 - Centro - Cascavel, PR',
+        'Pedido 104 | Cliente: Cliente Delta | Rua Pio XII, 1550 - Neva - Cascavel, PR',
+        'Pedido 105 | Cliente: Cliente Ômega | Rua Vitória, 2210 - Ciro Nardi - Cascavel, PR'
+      ].join('\n');
+      els.metricCity.textContent = 'Cascavel, PR';
+      updatePrintInfo();
+      setStatus('Exemplo carregado');
+    });
 
-    render();
+    els.clearBtn.addEventListener('click', () => {
+      els.driverName.value = '';
+      els.plate.value = '';
+      els.notes.value = '';
+      els.orders.value = '';
+      els.addressTableBody.innerHTML = '<tr><td colspan="5">Nenhum dado por enquanto.</td></tr>';
+      els.addressCountPill.textContent = '0 endereços';
+      els.metricOrders.textContent = '0';
+      els.routeList.innerHTML = `
+        <div class="step">
+          <div class="badge">•</div>
+          <div>
+            <div class="city">Nenhuma rota calculada ainda</div>
+            <div class="meta">Cole os endereços e clique em “Calcular rota por endereço”.</div>
+          </div>
+        </div>`;
+      els.sumStops.textContent = '0';
+      els.sumDistance.textContent = '0 km';
+      els.sumTime.textContent = '0h';
+      els.sumFuelCost.textContent = 'R$ 0,00';
+      els.pillMode.textContent = 'Sequência otimizada';
+      els.metricMode.textContent = 'Endereços';
+      els.metricCity.textContent = '-';
+      clearMap();
+      map.setView([-24.96, -53.46], 12);
+      setStatus('Tela limpa');
+      lastRouteText = '';
+      lastValidPoints = [];
+      hideProgress();
+      updatePrintInfo();
+    });
+
+    els.copyBtn.addEventListener('click', async () => {
+      if (!lastRouteText) {
+        alert('Calcule uma rota primeiro para copiar a sequência.');
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(lastRouteText);
+        setStatus('Sequência copiada para a área de transferência', 'ok');
+      } catch {
+        alert('Não foi possível copiar automaticamente.');
+      }
+    });
+
+    els.printBtn.addEventListener('click', () => {
+      updatePrintInfo();
+      if (!lastRouteText) {
+        alert('Calcule uma rota antes de imprimir.');
+        return;
+      }
+      setTimeout(() => {
+        map.invalidateSize();
+        window.print();
+      }, 150);
+    });
+
+    els.resetMapBtn.addEventListener('click', () => {
+      if (currentRouteLayer) {
+        try {
+          map.fitBounds(currentRouteLayer.getBounds(), { padding: [30, 30] });
+        } catch {
+          map.setView([-24.96, -53.46], 12);
+        }
+      } else {
+        map.setView([-24.96, -53.46], 12);
+      }
+    });
+
+    els.driverName.addEventListener('input', updatePrintInfo);
+    els.plate.addEventListener('input', updatePrintInfo);
+    els.notes.addEventListener('input', updatePrintInfo);
+    els.cityFilter.addEventListener('input', () => {
+      els.metricCity.textContent = els.cityFilter.value.trim() || '-';
+      updatePrintInfo();
+    });
+
+    updatePrintInfo();
+    els.metricCity.textContent = els.cityFilter.value.trim() || '-';
   </script>
 </body>
 </html>
